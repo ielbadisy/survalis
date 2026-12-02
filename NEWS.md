@@ -1,3 +1,9 @@
+# survalis 2.4.12
+
+* `estimate()`: the RMST estimands are now lower case, `"rmst_diff"` (default) and `"rmst_ratio"`,
+  like `"survival_diff"` and `"survival_ratio"`. `"RMST_diff"` and `"RMST_ratio"` still work with a
+  deprecation warning and will be removed in the next release.
+
 # survalis 2.4.11
 
 * `interpret(method = "tree_surrogate")` measures the tree's fidelity out of sample: on `newdata`
