@@ -17,7 +17,7 @@ estimate(
   formula,
   data,
   model,
-  estimand = c("RMST_diff", "RMST_ratio", "survival_diff", "survival_ratio"),
+  estimand = c("rmst_diff", "rmst_ratio", "survival_diff", "survival_ratio"),
   treatment,
   tau,
   times = NULL,
@@ -50,7 +50,7 @@ estimate(
 
 - estimand:
 
-  One of `"RMST_diff"` (default), `"RMST_ratio"`, `"survival_diff"`,
+  One of `"rmst_diff"` (default), `"rmst_ratio"`, `"survival_diff"`,
   `"survival_ratio"`.
 
 - treatment:
@@ -120,7 +120,7 @@ plug-in G-formula estimator; it is not doubly robust.
 
 ``` r
 est <- estimate(Surv(time, status) ~ age + karno + celltype, veteran,
-                model = "coxph", estimand = "RMST_diff",
+                model = "coxph", estimand = "rmst_diff",
                 treatment = "trt", tau = 300, R = 50, seed = 1)
 est
 #> <survalis_estimate> RMST difference at tau = 300  (model: coxph)

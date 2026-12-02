@@ -24,8 +24,8 @@ lists the **confounders**) and `treatment = "a"`,
 
     | `estimand`         | quantity                                            |
     |--------------------|-----------------------------------------------------|
-    | `"RMST_diff"`      | $`\int_0^\tau \bar S_1 - \int_0^\tau \bar S_0`$     |
-    | `"RMST_ratio"`     | $`\int_0^\tau \bar S_1 \big/ \int_0^\tau \bar S_0`$ |
+    | `"rmst_diff"`      | $`\int_0^\tau \bar S_1 - \int_0^\tau \bar S_0`$     |
+    | `"rmst_ratio"`     | $`\int_0^\tau \bar S_1 \big/ \int_0^\tau \bar S_0`$ |
     | `"survival_diff"`  | $`\bar S_1(\tau) - \bar S_0(\tau)`$                 |
     | `"survival_ratio"` | $`\bar S_1(\tau) \big/ \bar S_0(\tau)`$             |
 
@@ -37,7 +37,7 @@ library(survalis)
 
 est <- estimate(
   Surv(time, status) ~ age + karno + celltype, data = veteran,
-  model = "coxph", estimand = "RMST_diff",
+  model = "coxph", estimand = "rmst_diff",
   treatment = "trt", tau = 300,
   R = 100, seed = 1
 )
@@ -69,7 +69,7 @@ model* – faster, but narrower than it should be.
 
 summary(est)
 #>    estimand tau  estimate  conf_low conf_high model
-#> 1 RMST_diff 300 -14.67316 -38.47022  7.733488 coxph
+#> 1 rmst_diff 300 -14.67316 -38.47022  7.733488 coxph
 ```
 
 ## Assumptions

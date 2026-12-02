@@ -27,7 +27,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">survalis</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.4.11</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.4.12</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -114,11 +114,11 @@ subject and predicts
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td><code>"RMST_diff"</code></td>
+<td><code>"rmst_diff"</code></td>
 <td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mo>∫</mo><mn>0</mn><mi>τ</mi></msubsup><msub><mover><mi>S</mi><mo accent="true">‾</mo></mover><mn>1</mn></msub><mo>−</mo><msubsup><mo>∫</mo><mn>0</mn><mi>τ</mi></msubsup><msub><mover><mi>S</mi><mo accent="true">‾</mo></mover><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">\int_0^\tau \bar S_1 - \int_0^\tau \bar S_0</annotation></semantics></math></td>
 </tr>
 <tr class="even">
-<td><code>"RMST_ratio"</code></td>
+<td><code>"rmst_ratio"</code></td>
 <td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mo>∫</mo><mn>0</mn><mi>τ</mi></msubsup><msub><mover><mi>S</mi><mo accent="true">‾</mo></mover><mn>1</mn></msub><mi minsize="120%" maxsize="120%" stretchy="true">/</mi><msubsup><mo>∫</mo><mn>0</mn><mi>τ</mi></msubsup><msub><mover><mi>S</mi><mo accent="true">‾</mo></mover><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">\int_0^\tau \bar S_1 \big/ \int_0^\tau \bar S_0</annotation></semantics></math></td>
 </tr>
 <tr class="odd">
@@ -142,7 +142,7 @@ subject and predicts
 <span></span>
 <span><span class="va">est</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/estimate.html">estimate</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/pkg/survival/man/Surv.html" class="external-link">Surv</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">status</span><span class="op">)</span> <span class="op">~</span> <span class="va">age</span> <span class="op">+</span> <span class="va">karno</span> <span class="op">+</span> <span class="va">celltype</span>, data <span class="op">=</span> <span class="va">veteran</span>,</span>
-<span>  model <span class="op">=</span> <span class="st">"coxph"</span>, estimand <span class="op">=</span> <span class="st">"RMST_diff"</span>,</span>
+<span>  model <span class="op">=</span> <span class="st">"coxph"</span>, estimand <span class="op">=</span> <span class="st">"rmst_diff"</span>,</span>
 <span>  treatment <span class="op">=</span> <span class="st">"trt"</span>, tau <span class="op">=</span> <span class="fl">300</span>,</span>
 <span>  R <span class="op">=</span> <span class="fl">100</span>, seed <span class="op">=</span> <span class="fl">1</span></span>
 <span><span class="op">)</span></span>
@@ -169,7 +169,7 @@ it should be.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">est</span><span class="op">)</span></span>
 <span><span class="co">#&gt;    estimand tau  estimate  conf_low conf_high model</span></span>
-<span><span class="co">#&gt; 1 RMST_diff 300 -14.67316 -38.47022  7.733488 coxph</span></span></code></pre></div>
+<span><span class="co">#&gt; 1 rmst_diff 300 -14.67316 -38.47022  7.733488 coxph</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="assumptions">Assumptions<a class="anchor" aria-label="anchor" href="#assumptions"></a>
