@@ -1,3 +1,10 @@
+# survalis 2.5.0
+
+* Fewer dependencies. Resampling splits (`cv()`, `holdout()`, `groupcv()`, `bootstrap()`) are built
+  in base R; rsample is no longer imported. Stratified folds stay balanced to within one row per
+  stratum; fold ids keep the `Fold1`, `Repeat1.Fold1`, `Bootstrap1` form. Splits differ from
+  2.4.x for a given seed.
+
 # survalis 2.4.12
 
 * `estimate()`: the RMST estimands are now lower case, `"rmst_diff"` (default) and `"rmst_ratio"`,

@@ -171,33 +171,44 @@ print.survalis_resampling <- function(x, ...) {
     }
   }
 
-  to_idx <- function(split) {
-    list(
-      analysis = as.integer(split$in_id),
-      assessment = as.integer(rsample::complement(split))
-    )
-  }
-
-  rset <- switch(resampling$type,
-    cv = if (is.null(strata_col)) {
-      rsample::vfold_cv(data, v = p$v, repeats = p$repeats)
-    } else {
-      rsample::vfold_cv(data, v = p$v, repeats = p$repeats,
-                        strata = !!rlang::sym(strata_col))
-    },
+  n <- nrow(data)
+  g <- if (is.null(strata_col)) rep(1L, n) else .strata_groups(data[[strata_col]])
+  lab <- function(pre, k, w) sprintf("%s%0*d", pre, nchar(w), k)
+  folds <- function(f, v, pre = "") lapply(seq_len(v), function(k)
+    list(analysis = which(f != k), assessment = which(f == k), id = paste0(pre, lab("Fold", k, v))))
+  switch(resampling$type,
+    cv = unlist(lapply(seq_len(p$repeats), function(r)
+      folds(.vfold_ids(g, p$v), p$v, if (p$repeats > 1L) paste0(lab("Repeat", r, p$repeats), ".") else "")),
+      recursive = FALSE),
     holdout = {
-      sp <- if (is.null(strata_col)) {
-        rsample::initial_split(data, prop = p$prop)
-      } else {
-        rsample::initial_split(data, prop = p$prop, strata = !!rlang::sym(strata_col))
-      }
-      rsample::manual_rset(list(sp), ids = "holdout")
+      tr <- sort(unlist(lapply(split(seq_len(n), g), function(i) i[sample.int(length(i),
+                                                                   floor(p$prop * length(i)))])))
+      list(list(analysis = tr, assessment = setdiff(seq_len(n), tr), id = "holdout"))
     },
-    groupcv = rsample::group_vfold_cv(data, group = !!rlang::sym(p$group), v = p$v),
-    bootstrap = rsample::bootstraps(data, times = p$times),
+    groupcv = {
+      grp <- as.character(data[[p$group]]); u <- unique(grp)
+      if (p$v > length(u)) stop("`v` exceeds the number of groups (", length(u), ").", call. = FALSE)
+      folds(setNames(sample(rep_len(seq_len(p$v), length(u))), u)[grp], p$v)
+    },
+    bootstrap = lapply(seq_len(p$times), function(b) {
+      i <- sample.int(n, n, replace = TRUE)
+      list(analysis = i, assessment = setdiff(seq_len(n), i), id = lab("Bootstrap", b, p$times))
+    }),
     stop("Unknown resampling type: ", resampling$type)
   )
+}
 
-  ids <- if ("id2" %in% names(rset)) paste(rset$id, rset$id2, sep = ".") else rset$id
-  Map(function(sp, id) c(to_idx(sp), list(id = id)), rset$splits, ids)
+# Strata as integer codes; a continuous column is binned at its quartiles.
+.strata_groups <- function(x) {
+  if (is.numeric(x) && length(unique(x)) > 10L)
+    x <- cut(x, unique(stats::quantile(x, 0:4 / 4, na.rm = TRUE)), include.lowest = TRUE)
+  as.integer(factor(x))
+}
+
+# Fold ids: rows ordered by stratum (random within), then dealt round-robin from a
+# random start, so every stratum and every fold are balanced to within one row.
+.vfold_ids <- function(g, v) {
+  n <- length(g); f <- integer(n)
+  f[order(g, stats::runif(n))] <- rep_len(sample.int(v), n)
+  f
 }

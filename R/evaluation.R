@@ -606,13 +606,13 @@ ece
 #' \item Validates \code{Surv(...)} on the LHS and warns against using \code{.} in formulas.
 #' \item Drops rows with missing values in any variables referenced by \code{formula}.
 #' \item Supports \code{Surv(time, status == k)} by recoding the status to 0/1.
-#' \item Builds stratified v-folds on the status indicator (\pkg{rsample}).
+#' \item Builds stratified v-folds on the status indicator.
 #' \item For each fold: fits on the analysis set, predicts on the assessment set, and computes metrics.
 #' }
 #'
 #' The per-fold identifiers (\code{id}, \code{fold}) are kept in the result.
 #'
-#' @return A \code{data.frame} with columns: \code{splits} (rsample split object),
+#' @return A \code{data.frame} with columns: \code{splits} (list of \code{analysis} and \code{assessment} row indices),
 #'   \code{id}, \code{fold}, \code{metric}, and \code{value}.
 #'
 #' @examples
@@ -669,15 +669,14 @@ if (recode_status) {
 data[[status_col]] <- as.integer(data[[status_col]] == event_value)
 }
 
-set.seed(seed)
-folds_data <- rsample::vfold_cv(data, v = folds, strata = !!rlang::sym(status_col))
+folds_data <- .make_splits(cv(folds, seed = seed), data, status_col)
 
 # cross-validation loop (PSOCK workers when ncores > 1, see .pmap())
 results <- .pmap(
-list(split = folds_data$splits, id = folds_data$id, fold = seq_along(folds_data$splits)),
+list(split = folds_data, id = vapply(folds_data, `[[`, "", "id"), fold = seq_along(folds_data)),
 function(split, id, fold) {
-train <- rsample::analysis(split)
-test  <- rsample::assessment(split)
+train <- data[split$analysis, , drop = FALSE]
+test  <- data[split$assessment, , drop = FALSE]
 
 model <- fit_fun(formula = formula, data = train, ...)
 pred  <- pred_fun(model, newdata = test, times = times)
