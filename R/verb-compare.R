@@ -21,7 +21,7 @@
 #'   a message is emitted. Default `FALSE`.
 #' @param ncores Number of parallel workers for the split loop (default `1`). Workers are
 #'   fresh R sessions (PSOCK), each with one OpenMP thread, so parallel runs are safe after an
-#'   OpenMP engine (xgboost, rsf) ran in the session. A custom learner must therefore not rely
+#'   OpenMP engine (xgboost) ran in the session. A custom learner must therefore not rely
 #'   on objects of the global environment other than its own arguments.
 #' @param ... Unused.
 #'

@@ -28,7 +28,7 @@
 #'   (stored for metadata and downstream scoring).
 #' @param data The training data frame used for the base models (stored for metadata).
 #' @param learners Base learners fitted when \code{base_preds} is \code{NULL}
-#'   (default \code{c("coxph", "glmnet", "rsf")}). A learner that fails in
+#'   (default \code{c("coxph", "glmnet", "ranger")}). A learner that fails in
 #'   cross-fitting is dropped with a warning.
 #' @param folds Number of cross-fitting folds used to build the out-of-fold
 #'   predictions (default \code{5}).
@@ -82,7 +82,7 @@
 
 fit_survmetalearner <- function(base_preds = NULL, time = NULL, status = NULL, times = NULL,
                                 base_models = NULL, formula = NULL, data = NULL,
-                                learners = c("coxph", "glmnet", "rsf"),
+                                learners = c("coxph", "glmnet", "ranger"),
                                 folds = 5, seed = 123L) {
   stopifnot(is.data.frame(data))
 

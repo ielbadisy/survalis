@@ -24,7 +24,7 @@
 listlearners <- function(has_tune = FALSE) {
   ids <- c(
     "coxph", "aalen", "glmnet", "selectcox", "aftgee", "flexsurvreg", "bnnsurv",
-    "rpart", "bart", "xgboost", "coxboost", "fastgbm", "ranger", "rsf", "cforest", "blackboost",
+    "rpart", "bart", "xgboost", "coxboost", "fastgbm", "ranger", "cforest",
     "survsvm", "densemlp", "orsf", "rpsurv", "nbsurv", "survmetalearner"
   )
   tunable <- vapply(paste0("tune_", ids), .exists_in_pkg, logical(1))

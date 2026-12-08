@@ -53,7 +53,6 @@ test_that(".rows_by_times() orients one-time and many-time results", {
 test_that("survmetalearner runs from a formula and data", {
   skip_on_cran()
   skip_if_not_installed("nnls")
-  skip_if_not_installed("randomForestSRC")
   d <- survival::veteran
   d$trt <- factor(d$trt)
   mod <- fit_survmetalearner(formula = vet_form, data = d, learners = c("coxph", "glmnet"), folds = 3)
@@ -126,7 +125,7 @@ test_that("compare() reports the real error when a metric fails on parallel work
   d$trt <- factor(d$trt)
   tm <- c(23.5, 62, 145.75)
   msg <- function(nc) tryCatch(
-    compare(vet_form, d, models = c("coxph", "rsf"), times = tm, resampling = cv(v = 3, seed = 1),
+    compare(vet_form, d, models = c("coxph", "ranger"), times = tm, resampling = cv(v = 3, seed = 1),
             metrics = c("cindex", "ece"), ncores = nc),
     error = function(e) conditionMessage(e)
   )

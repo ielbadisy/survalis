@@ -1,5 +1,9 @@
 # survalis 2.5.0
 
+* Removed learners: `rsf` (`fit_rsf()`, `predict_rsf()`, `tune_rsf()`, randomForestSRC) and
+  `blackboost` (`fit_blackboost()`, `predict_blackboost()`, `tune_blackboost()`, mboost). Use
+  `ranger` or `orsf` for random survival forests and `fastgbm` or `xgboost` for gradient
+  boosting. `fit_survmetalearner()` now defaults to `learners = c("coxph", "glmnet", "ranger")`.
 * Fewer dependencies. Resampling splits (`cv()`, `holdout()`, `groupcv()`, `bootstrap()`) are built
   in base R; rsample is no longer imported, and the trapezoidal rule (ROC area, integrated SHAP) is
   computed in base R instead of with pracma. Stratified folds stay balanced to within one row per
