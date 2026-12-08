@@ -91,17 +91,15 @@ listlearners()               # ids for `model`
 #> 9             bart    TRUE
 #> 10         xgboost    TRUE
 #> 11        coxboost    TRUE
-#> 12         fastgbm   FALSE
+#> 12         fastgbm    TRUE
 #> 13          ranger    TRUE
-#> 14             rsf    TRUE
-#> 15         cforest    TRUE
-#> 16      blackboost    TRUE
-#> 17         survsvm    TRUE
-#> 18        densemlp   FALSE
-#> 19            orsf    TRUE
-#> 20          rpsurv   FALSE
-#> 21          nbsurv   FALSE
-#> 22 survmetalearner   FALSE
+#> 14         cforest    TRUE
+#> 15         survsvm    TRUE
+#> 16        densemlp   FALSE
+#> 17            orsf    TRUE
+#> 18          rpsurv   FALSE
+#> 19          nbsurv   FALSE
+#> 20 survmetalearner   FALSE
 listmetrics()                    # ids for `metrics`
 #>                  metric direction
 #> 1                cindex  maximize
@@ -113,16 +111,16 @@ listmetrics()                    # ids for `metrics`
 #> 7                   ece  minimize
 #> 8               survacc  maximize
 #> 9 range:<lower>-<upper>  minimize
-#>                                                                                                        summary
-#> 1                                                    Harrell-style concordance index for survival predictions.
-#> 2                                         Cumulative/dynamic time-dependent AUC at a selected evaluation time.
-#> 3                                     Brier Score at specified evaluation time(s) (IPCW-weighted when needed).
-#> 4                                         Integrated Brier Score over an evaluation time grid (IPCW-weighted).
-#> 5                                                    Integrated absolute error against the Kaplan-Meier curve.
-#> 6                                                     Integrated squared error against the Kaplan-Meier curve.
-#> 7                                                      Expected calibration error at a single evaluation time.
-#> 8                           SurvAcc: spherical decision-weighted score at a single time (IPCW), see dwscore().
-#> 9 Decision-weighted loss over a risk-threshold range, e.g. "range:0.05-0.20", at a single time, see dwscore().
+#>                                                                                                                                         summary
+#> 1                                                   Harrell's concordance of 1 - S(t) at the last time of the grid, so it depends on that time.
+#> 2                                                                    Cumulative/dynamic time-dependent AUC (IPCW) at the last time of the grid.
+#> 3                                                                      Brier Score at specified evaluation time(s) (IPCW-weighted when needed).
+#> 4                                                                          Integrated Brier Score over an evaluation time grid (IPCW-weighted).
+#> 5      Integrated absolute gap between the mean predicted curve and the Kaplan-Meier curve (calibration-in-the-large, not an individual error).
+#> 6       Integrated squared gap between the mean predicted curve and the Kaplan-Meier curve (calibration-in-the-large, not an individual error).
+#> 7 Expected calibration error at a single time: size-weighted mean |predicted - Kaplan-Meier| over deciles of predicted survival (no smoothing).
+#> 8                                                            SurvAcc: spherical decision-weighted score at a single time (IPCW), see dwscore().
+#> 9                                  Decision-weighted loss over a risk-threshold range, e.g. "range:0.05-0.20", at a single time, see dwscore().
 #>                        range
 #> 1  [0, 1] (higher is better)
 #> 2  [0, 1] (higher is better)
@@ -205,15 +203,15 @@ ev
 #> <survalis_eval> model = coxph
 #> <survalis_resampling> 5-fold CV, strata = status, seed = 123
 #>   grid: 2 times in [80, 160]
-#>   cindex  0.7197  (sd 0.0532, 95% [0.6731, 0.7663], n = 5)
-#>   ibs     0.1737  (sd 0.0379, 95% [0.1405, 0.2070], n = 5)
+#>   cindex  0.7345  (sd 0.0374, 95% [0.7017, 0.7673], n = 5)
+#>   ibs     0.1703  (sd 0.0327, 95% [0.1417, 0.1990], n = 5)
 ```
 
 ``` r
 summary(ev)
 #>   metric      mean         sd n         se     lower     upper
-#> 1 cindex 0.7196779 0.05315293 5 0.02377071 0.6730873 0.7662685
-#> 2    ibs 0.1737430 0.03790019 5 0.01694948 0.1405220 0.2069639
+#> 1 cindex 0.7345051 0.03742268 5 0.01673593 0.7017027 0.7673075
+#> 2    ibs 0.1703479 0.03272086 5 0.01463321 0.1416668 0.1990290
 ```
 
 Metrics are chosen by `metrics`. Next to `"cindex"`, `"auc"`, `"brier"`,
@@ -289,14 +287,14 @@ cmp
 #> <survalis_resampling> 3-fold CV, strata = status, seed = 1
 #> 
 #>   cindex (higher is better):
-#>    * coxph            0.7317  (se 0.0199)
-#>      ranger           0.6898  (se 0.0284)
-#>      rpart            0.6634  (se 0.0411)
+#>    * coxph            0.7213  (se 0.0479)
+#>      ranger           0.7054  (se 0.0365)
+#>      rpart            0.6996  (se 0.0352)
 #> 
 #>   ibs (lower is better):
-#>    * coxph            0.1713  (se 0.0012)
-#>      ranger           0.1914  (se 0.0026)
-#>      rpart            0.2085  (se 0.0099)
+#>    * coxph            0.1685  (se 0.0293)
+#>      rpart            0.1812  (se 0.0240)
+#>      ranger           0.1816  (se 0.0206)
 plot(cmp)
 ```
 
@@ -317,14 +315,14 @@ tuned <- tune(
 tuned
 #> <survalis_tune> model = rpart  |  optimise ibs over 6 configs
 #> <survalis_resampling> 3-fold CV, strata = status, seed = 1
-#>   best: minsplit = 10, cp = 0.05, maxdepth = 5
-#>   ibs at best: 0.1758
+#>   best: minsplit = 20, cp = 0.001, maxdepth = 5
+#>   ibs at best: 0.1757
 predict(tuned, veteran[1:3, ], times = c(80, 160))
 #> <survmat> survival  |  3 obs x 2 times  [80, 160]
 #>           t=80     t=160
-#> [1,] 0.8010013 0.5484333
-#> [2,] 0.8010013 0.5484333
-#> [3,] 0.8010013 0.5484333
+#> [1,] 0.5789474 0.4210526
+#> [2,] 0.9000000 0.6000000
+#> [3,] 0.5789474 0.4210526
 ```
 
 **6. Bring your own learner**
@@ -350,12 +348,12 @@ compare(Surv(time, status) ~ age + karno + celltype, veteran,
 #> <survalis_resampling> 3-fold CV, strata = status, seed = 1
 #> 
 #>   cindex (higher is better):
-#>    * exponential      0.7339  (se 0.0208)
-#>      coxph            0.7317  (se 0.0199)
+#>    * exponential      0.7233  (se 0.0445)
+#>      coxph            0.7213  (se 0.0479)
 #> 
 #>   ibs (lower is better):
-#>    * exponential      0.1712  (se 0.0031)
-#>      coxph            0.1713  (se 0.0012)
+#>    * coxph            0.1685  (se 0.0293)
+#>      exponential      0.1712  (se 0.0234)
 ```
 
 **7. Visualize interpretation**
@@ -375,9 +373,9 @@ shap_meanabs <- interpret(
 
 as.data.frame(shap_meanabs)
 #>           feature        phi
-#> age           age 0.01389376
-#> karno       karno 0.25916597
-#> celltype celltype 0.05208896
+#> age           age 0.01831708
+#> karno       karno 0.20808395
+#> celltype celltype 0.02675079
 ```
 
 ``` r
@@ -414,10 +412,6 @@ plot(pdp_age, which = "integrated", smooth = TRUE)
 
 ``` r
 ale_karno <- interpret(mod_cox, "ale", feature = "karno", times = c(100, 200, 300))
-#> Warning in rowsum(diffs, factor(bin, levels = seq_len(K)))/pmax(nk, 1L): longer
-#> object length is not a multiple of shorter object length
-#> Warning in matrix(apply(local, 2L, cumsum), nrow = K, ncol = n_times): data
-#> length [27] is not a sub-multiple or multiple of the number of rows [11]
 
 plot(ale_karno, which = "per_time")
 ```
@@ -594,7 +588,7 @@ citation("survalis")
 #> To cite survalis in publications, use:
 #> 
 #>   El Badisy I (2026). _survalis: Interpretable Survival Machine
-#>   Learning Framework_. R package version 2.3.0,
+#>   Learning Framework_. R package version 2.5.0,
 #>   <https://CRAN.R-project.org/package=survalis>.
 #> 
 #> A BibTeX entry for LaTeX users is
@@ -603,7 +597,7 @@ citation("survalis")
 #>     title = {survalis: Interpretable Survival Machine Learning Framework},
 #>     author = {Imad {El Badisy}},
 #>     year = {2026},
-#>     note = {R package version 2.3.0},
+#>     note = {R package version 2.5.0},
 #>     url = {https://CRAN.R-project.org/package=survalis},
 #>   }
 ```
