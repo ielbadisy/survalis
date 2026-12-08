@@ -197,7 +197,6 @@ test_that("ece_survmat computes a bounded single-time calibration error", {
 test_that("cv_survlearner returns the same results with one or multiple cores", {
   testthat::skip_on_cran()
   testthat::skip_if_not_installed("survival")
-  testthat::skip_if_not_installed("rsample")
 
   df <- survival::veteran[, c("time", "status", "age", "karno")]
   form <- survival::Surv(time, status) ~ age + karno

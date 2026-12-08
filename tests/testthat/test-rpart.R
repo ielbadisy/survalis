@@ -29,7 +29,6 @@ test_that("tune_rpart() returns a fitted model when refit_best is TRUE", {
   testthat::skip_if_not_installed("survival")
   testthat::skip_if_not_installed("rpart")
   testthat::skip_if_not_installed("partykit")
-  testthat::skip_if_not_installed("rsample")
 
   df <- survival::veteran
 
