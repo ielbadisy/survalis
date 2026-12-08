@@ -50,7 +50,6 @@ Imports:
     tvrmst (>= 0.0.9),
     CoxBoost,
     BART,
-    flexsurv,
     glmnet,
     mboost,
     partykit,
@@ -71,7 +70,8 @@ Suggests:
     patchwork,
     cluster,
     pec,
-    timereg
+    timereg,
+    flexsurv
 Roxygen: list(markdown = TRUE)
 RoxygenNote: 7.3.3
 Config/testthat/edition: 3

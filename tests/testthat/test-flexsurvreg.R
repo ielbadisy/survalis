@@ -1,7 +1,6 @@
 
 test_that("fit_flexsurvreg() returns a proper mlsurv_model wrapper", {
   skip_on_cran()
-  skip_if_not_installed("flexsurv")
   skip_if_not_installed("survival")
 
   df <- survival::veteran
@@ -14,13 +13,12 @@ test_that("fit_flexsurvreg() returns a proper mlsurv_model wrapper", {
 
   expect_s3_class(mod, "mlsurv_model")
   expect_identical(mod$learner, "flexsurvreg")
-  expect_identical(attr(mod, "engine"), "flexsurv")
+  expect_identical(attr(mod, "engine"), "survalis")
   expect_true(!is.null(mod$model))
 })
 
 test_that("predict_flexsurvreg() returns bounded, monotone survival at requested times", {
   skip_on_cran()
-  skip_if_not_installed("flexsurv")
   skip_if_not_installed("survival")
 
   df  <- survival::veteran
@@ -52,7 +50,6 @@ test_that("predict_flexsurvreg() returns bounded, monotone survival at requested
 
 test_that("predict_flexsurvreg() errors when newdata lacks required predictors", {
   skip_on_cran()
-  skip_if_not_installed("flexsurv")
   skip_if_not_installed("survival")
 
   df  <- survival::veteran
@@ -74,7 +71,6 @@ test_that("predict_flexsurvreg() errors when newdata lacks required predictors",
 
 test_that("tune_flexsurvreg() returns a tuned grid and refit_best yields a fitted model", {
   skip_on_cran()
-  skip_if_not_installed("flexsurv")
   skip_if_not_installed("survival")
 
   Surv <- survival::Surv
@@ -113,6 +109,23 @@ test_that("tune_flexsurvreg() returns a tuned grid and refit_best yields a fitte
 
   expect_s3_class(best_mod, "mlsurv_model")
   expect_identical(best_mod$learner, "flexsurvreg")
-  expect_identical(attr(best_mod, "engine"), "flexsurv")
+  expect_identical(attr(best_mod, "engine"), "survalis")
   expect_true(!is.null(best_mod$model))
+})
+test_that("fit_flexsurvreg() reproduces flexsurv::flexsurvreg() for every distribution", {
+  skip_on_cran()
+  skip_if_not_installed("flexsurv")
+  d <- survival::veteran
+  f <- survival::Surv(time, status) ~ age + celltype + karno
+  tm <- c(25, 50, 100, 200, 400)
+  ref_dist <- c(weibull = "weibull", exponential = "exp", lognormal = "lnorm", loglogistic = "llogis",
+                gompertz = "gompertz", gengamma = "gengamma")
+  for (dist in names(ref_dist)) {
+    m <- fit_flexsurvreg(f, d, dist = dist)
+    ref <- flexsurv::flexsurvreg(f, data = d, dist = ref_dist[[dist]])
+    expect_equal(m$model$loglik, ref$loglik, tolerance = 1e-5, info = dist)
+    S_ref <- do.call(rbind, lapply(predict(ref, newdata = d, type = "survival", times = tm)$.pred,
+                                   function(x) x$.pred_survival))
+    expect_equal(unname(as.matrix(predict_flexsurvreg(m, d, tm))), S_ref, tolerance = 5e-4, info = dist)
+  }
 })
