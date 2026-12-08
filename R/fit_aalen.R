@@ -1,23 +1,32 @@
 #' Fit an Additive Hazards (Aalen) Model
 #'
-#' Fits an additive hazards regression model using \pkg{timereg}'s
-#' \code{aalen} and returns an \code{mlsurv_model} compatible
-#' with the \pkg{survalis} workflow.
+#' Fits Aalen's additive hazards regression model by least squares and returns an
+#' \code{mlsurv_model} compatible with the \pkg{survalis} workflow.
 #'
 #' @param formula A survival formula \code{Surv(time, status) ~ predictors}.
 #' @param data A data frame containing the variables in \code{formula}.
-#' @param max.time Optional maximum follow-up time used by the fitting routine.
-#' @param n.sim Integer; number of simulations for variance estimation (default \code{0}).
-#' @param resample.iid Integer; indicator for iid resampling (passed to \code{aalen}).
+#' @param max.time Optional time after which the coefficients are not estimated
+#'   (held constant). Default: the last event time.
 #'
 #' @details
 #' The Aalen model assumes an additive hazard:
 #' \deqn{\lambda(t \mid X) = \beta_0(t) + X^\top \beta(t),}
-#' with nonparametric cumulative coefficient functions.
+#' with nonparametric cumulative coefficient functions
+#' \eqn{B(t) = \int_0^t \beta(s) ds}. At each event time \eqn{t} the increment is the
+#' least-squares estimate \eqn{dB(t) = (X_t^\top X_t)^{-1} X_t^\top dN(t)} over the risk
+#' set (Aalen 1989), with tied events handled together; it is zero when
+#' \eqn{X_t^\top X_t} is ill-conditioned (reciprocal condition number below
+#' \eqn{10^{-7}}, on standardized non-binary covariates), as in timereg. Survival is \eqn{S(t \mid x) = \exp(-x^\top B(t))},
+#' made non-increasing in \eqn{t}. This matches \code{timereg::aalen()} on data without
+#' tied event times (timereg breaks ties at random).
+#'
+#' Aalen OO (1989). A linear regression model for the analysis of life times.
+#' Statistics in Medicine 8:907-925.
 #'
 #' @return A list of class \code{"mlsurv_model"} with elements:
-#' \code{model}, \code{learner="aalen"}, \code{engine="timereg"}, \code{formula},
-#' \code{data}, \code{time}, \code{status}.
+#' \code{model} (event times \code{time}, cumulative coefficients \code{cum}, and the
+#' design information), \code{learner="aalen"}, \code{engine="survalis"}, \code{formula},
+#' \code{data}.
 #'
 #' @examples
 #' \donttest{
@@ -29,74 +38,41 @@
 #' }
 #' @keywords internal
 #' @noRd
-fit_aalen <- function(formula, data, max.time = NULL, n.sim = 0, resample.iid = 1) {
-  stopifnot(requireNamespace("timereg", quietly = TRUE))
-
+fit_aalen <- function(formula, data, max.time = NULL) {
   # expand `.` against `data` (the outcome columns are excluded)
   formula <- stats::formula(stats::terms(formula, data = data))
-  time_status <- all.vars(formula[[2]]) # c(time, status)
-  # training factor levels, so predict_aalen() encodes newdata carrying only a
-  # subset of the levels (or character columns) with the training dummies
-  xlevels <- .aalen_xlevels(formula, data)
-
-  # timereg::aalen() silently returns an all-zero fit when the design matrix is badly scaled
-  # (for example a covariate near 1000 next to a 0/1 covariate): the predicted survival is then
-  # 1 for everyone. Numeric covariates are therefore standardized inside the learner, and the
-  # same scaling is applied in predict_aalen().
-  scaling <- .aalen_scaling(formula, data, time_status)
-  model <- timereg::aalen(
-    formula = formula,
-    data = .aalen_scale(data, scaling),
-    max.time = max.time,
-    n.sim = n.sim,
-    resample.iid = resample.iid
-  )
+  mf <- stats::model.frame(formula, data)
+  tt <- stats::terms(mf); y <- stats::model.response(mf)
+  X <- stats::model.matrix(tt, mf)
+  # non-binary covariates are standardized (x'B(t) is unchanged), so the conditioning rule
+  # below does not depend on their units
+  bin <- apply(X, 2, function(v) all(v %in% 0:1))
+  ctr <- ifelse(bin, 0, colMeans(X)); scl <- ifelse(bin, 1, apply(X, 2, stats::sd))
+  X <- sweep(sweep(X, 2, ctr), 2, scl, "/")
+  time <- y[, 1]; ev <- y[, 2] == 1; p <- ncol(X)
+  # risk-set X'X at each time by reverse cumulative sums of x x' over the ordered times
+  rs <- rowsum(X[, rep(seq_len(p), p), drop = FALSE] * X[, rep(seq_len(p), each = p), drop = FALSE], time)
+  rc <- apply(rs, 2, function(v) rev(cumsum(rev(v))))
+  dX <- rowsum(X[ev, , drop = FALSE], time[ev])
+  ut <- as.numeric(rownames(dX))
+  if (!is.null(max.time)) { dX <- dX[ut <= max.time, , drop = FALSE]; ut <- ut[ut <= max.time] }
+  rc <- matrix(rc, ncol = p * p)[match(ut, as.numeric(rownames(rs))), , drop = FALSE]
+  # least-squares increment dB(t) = (X'X)^-1 X'dN(t), all tied events at once; zero when X'X
+  # is ill-conditioned (reciprocal condition number < 1e-7), the rule of timereg::aalen()
+  dB <- t(vapply(seq_along(ut), function(k) {
+    A <- matrix(rc[k, ], p)
+    if (rcond(A) < 1e-7) numeric(p) else solve(A, dX[k, ])
+  }, numeric(p)))
+  B <- apply(matrix(dB, ncol = p), 2, cumsum)
 
   structure(list(
-    model   = model,
+    model   = list(time = ut, cum = matrix(B, ncol = p, dimnames = list(NULL, colnames(X))),
+                   terms = tt, xlevels = stats::.getXlevels(tt, mf), center = ctr, scale = scl),
     learner = "aalen",
-    engine  = "timereg",
+    engine  = "survalis",
     formula = formula,
-    data    = data,
-    time    = time_status[1],
-    status  = time_status[2],
-    scaling = scaling,
-    xlevels = xlevels
+    data    = data
   ), class = "mlsurv_model")
-}
-
-.aalen_xlevels <- function(formula, data) {
-  vars <- intersect(all.vars(formula[[3]]), names(data))
-  xlev <- lapply(data[vars], function(v) {
-    if (is.factor(v)) levels(v) else if (is.character(v)) sort(unique(v[!is.na(v)])) else NULL
-  })
-  xlev[!vapply(xlev, is.null, logical(1))]
-}
-
-.aalen_relevel <- function(df, xlevels) {
-  df <- as.data.frame(df)
-  for (v in intersect(names(xlevels), names(df))) {
-    df[[v]] <- factor(as.character(df[[v]]), levels = xlevels[[v]])
-  }
-  df
-}
-
-.aalen_scaling <- function(formula, data, time_status) {
-  vars <- if ("." %in% all.vars(formula)) names(data) else all.vars(formula)
-  vars <- setdiff(intersect(vars, names(data)), time_status)
-  vars <- vars[vapply(data[vars], is.numeric, logical(1))]
-  center <- vapply(data[vars], function(v) mean(v, na.rm = TRUE), numeric(1))
-  scale <- vapply(data[vars], function(v) stats::sd(v, na.rm = TRUE), numeric(1))
-  keep <- is.finite(scale) & scale > 0
-  list(center = center[keep], scale = scale[keep])
-}
-
-.aalen_scale <- function(df, scaling) {
-  df <- as.data.frame(df)
-  for (v in intersect(names(scaling$center), names(df))) {
-    df[[v]] <- (df[[v]] - scaling$center[[v]]) / scaling$scale[[v]]
-  }
-  df
 }
 
 #' Predict Survival from an Aalen Additive Hazards Model
@@ -120,21 +96,13 @@ fit_aalen <- function(formula, data, max.time = NULL, n.sim = 0, resample.iid = 
 predict_aalen <- function(object, newdata, times) {
   stopifnot(inherits(object, "mlsurv_model"))
   stopifnot(identical(object$learner, "aalen"))
-
+  m <- object$model
+  tt <- stats::delete.response(m$terms)
+  X <- stats::model.matrix(tt, stats::model.frame(tt, as.data.frame(newdata), xlev = m$xlevels))
+  S <- exp(-sweep(sweep(X, 2, m$center), 2, m$scale, "/") %*% t(m$cum))
   # exp(-x'B(t)) need not decrease. It is made monotone on the model's own jump times
   # up to max(times), then read at `times`, so S(t) does not depend on the requested grid.
-  jt <- object$model$cum[, 1]
-  grid <- sort(unique(c(jt[jt <= max(times)], times)))
-  pred <- timereg::predict.aalen(
-    object$model,
-    newdata = .aalen_scale(.aalen_relevel(newdata, object$xlevels), object$scaling),
-    times   = grid, se = FALSE, uniform = FALSE
-  )
-
-  if (is.null(pred$S0))
-    stop("timereg::predict.aalen() did not return S0 (survival probabilities).")
-
-  S <- .finalize_survmat(pred$S0, times = pred$time)
-  S[, match(times, pred$time), drop = FALSE] |> stats::setNames(paste0("t=", times))
+  grid <- sort(unique(c(m$time[m$time <= max(times)], times)))
+  S <- .finalize_survmat(.step_surv(S, m$time, grid), times = grid)
+  S[, match(times, grid), drop = FALSE] |> stats::setNames(paste0("t=", times))
 }
-

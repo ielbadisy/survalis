@@ -53,7 +53,6 @@ Imports:
     flexsurv,
     glmnet,
     mboost,
-    timereg,
     partykit,
     gower,
     basetable (>= 1.4.5),
@@ -71,7 +70,8 @@ Suggests:
     timeROC,
     patchwork,
     cluster,
-    pec
+    pec,
+    timereg
 Roxygen: list(markdown = TRUE)
 RoxygenNote: 7.3.3
 Config/testthat/edition: 3

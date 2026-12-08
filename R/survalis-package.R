@@ -52,7 +52,6 @@ survival::Surv
 #' @importFrom flexsurv flexsurvreg
 #' @importFrom randomForestSRC rfsrc
 #' @importFrom partykit cforest
-#' @importFrom timereg aalen cox.aalen
 #' @importFrom mboost blackboost
 #' @importFrom BART surv.bart
 #' @importFrom xgboost xgb.train xgb.cv xgb.DMatrix

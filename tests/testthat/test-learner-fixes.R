@@ -13,7 +13,6 @@ vet_form <- survival::Surv(time, status) ~ karno + age + celltype
 
 test_that("aalen predicts varying survival when covariates are on very different scales", {
   skip_on_cran()
-  skip_if_not_installed("timereg")
   d <- lung_complete()
   n_train <- 120
   tm <- default_times(d$time, d$status, n = 3L, range = c(0.25, 0.75))
@@ -21,9 +20,8 @@ test_that("aalen predicts varying survival when covariates are on very different
   pred <- as.matrix(predict_aalen(mod, d[-seq_len(n_train), ], tm))
   expect_gt(min(apply(pred, 2, stats::sd)), 0.01)
   expect_lt(min(pred), 0.99)
-  # the standardization is applied at predict time: prediction uses the stored scaling
-  expect_true(all(c("center", "scale") %in% names(mod$scaling)))
-  expect_true(all(c("meal.cal", "age") %in% names(mod$scaling$center)))
+  # the standardization is stored with the model and applied at predict time
+  expect_true(all(mod$model$scale[c("meal.cal", "age")] > 1))
 })
 
 test_that("predictions accept a single evaluation time", {
