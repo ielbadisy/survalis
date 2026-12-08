@@ -47,15 +47,13 @@ listlearners()
 #> 11        coxboost    TRUE
 #> 12         fastgbm    TRUE
 #> 13          ranger    TRUE
-#> 14             rsf    TRUE
-#> 15         cforest    TRUE
-#> 16      blackboost    TRUE
-#> 17         survsvm    TRUE
-#> 18        densemlp   FALSE
-#> 19            orsf    TRUE
-#> 20          rpsurv   FALSE
-#> 21          nbsurv   FALSE
-#> 22 survmetalearner   FALSE
+#> 14         cforest    TRUE
+#> 15         survsvm    TRUE
+#> 16        densemlp   FALSE
+#> 17            orsf    TRUE
+#> 18          rpsurv   FALSE
+#> 19          nbsurv   FALSE
+#> 20 survmetalearner   FALSE
 listlearners(has_tune = TRUE)
 #>        learner tunable
 #> 1       glmnet    TRUE
@@ -68,9 +66,7 @@ listlearners(has_tune = TRUE)
 #> 8     coxboost    TRUE
 #> 9      fastgbm    TRUE
 #> 10      ranger    TRUE
-#> 11         rsf    TRUE
-#> 12     cforest    TRUE
-#> 13  blackboost    TRUE
-#> 14     survsvm    TRUE
-#> 15        orsf    TRUE
+#> 11     cforest    TRUE
+#> 12     survsvm    TRUE
+#> 13        orsf    TRUE
 ```
