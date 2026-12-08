@@ -1,26 +1,24 @@
 test_that("fit_aftgee() fits and returns expected structure", {
   testthat::skip_on_cran()
-  testthat::skip_if_not_installed("aftgee")
   testthat::skip_if_not_installed("survival")
 
   df <- survival::veteran
 
   mod <- fit_aftgee(survival::Surv(time, status) ~ trt + karno + age,
-                    data = df, corstr = "independence")
+                    data = df)
 
   expect_true(is.list(mod))
   expect_s3_class(mod, "mlsurv_model")
   expect_identical(mod$learner, "aftgee")
-  expect_identical(attr(mod, "engine"), "aftgee")
+  expect_identical(attr(mod, "engine"), "survalis")
   expect_true(!is.null(mod$formula))
   expect_true(!is.null(mod$data))
   expect_true(!is.null(mod$model))
-  expect_true(any(grepl("aftgee", tolower(class(mod$model)))))
+  expect_named(mod$model, c("coef.res", "coef.init", "iter"))
 })
 
 test_that("predict_aftgee() returns survival matrix with correct shape, names, bounds", {
   testthat::skip_on_cran()
-  testthat::skip_if_not_installed("aftgee")
   testthat::skip_if_not_installed("survival")
 
   set.seed(123)
@@ -49,7 +47,6 @@ test_that("predict_aftgee() returns survival matrix with correct shape, names, b
 
 test_that("predict_aftgee() uses default times when times = NULL", {
   testthat::skip_on_cran()
-  testthat::skip_if_not_installed("aftgee")
   testthat::skip_if_not_installed("survival")
 
   df  <- survival::veteran
@@ -64,7 +61,6 @@ test_that("predict_aftgee() uses default times when times = NULL", {
 
 test_that("predict_aftgee() warns on learner tag mismatch and errors on bad inputs", {
   testthat::skip_on_cran()
-  testthat::skip_if_not_installed("aftgee")
   testthat::skip_if_not_installed("survival")
 
   df  <- survival::veteran
@@ -83,7 +79,6 @@ test_that("predict_aftgee() warns on learner tag mismatch and errors on bad inpu
 
 test_that("predict_aftgee() uses model matrix compatible with coef length", {
   testthat::skip_on_cran()
-  testthat::skip_if_not_installed("aftgee")
   testthat::skip_if_not_installed("survival")
 
   df  <- survival::veteran
@@ -97,7 +92,6 @@ test_that("predict_aftgee() uses model matrix compatible with coef length", {
 
 test_that("predict_aftgee() uses the Kaplan-Meier baseline of the residuals", {
   testthat::skip_on_cran()
-  testthat::skip_if_not_installed("aftgee")
   df  <- survival::veteran
   mod <- fit_aftgee(survival::Surv(time, status) ~ karno + age, data = df)
   tt  <- c(30, 90, 180)
@@ -118,7 +112,6 @@ test_that("predict_aftgee() uses the Kaplan-Meier baseline of the residuals", {
 })
 
 test_that("fit_aftgee() works with missing covariates and default times use the training data", {
-  testthat::skip_if_not_installed("aftgee")
   lung <- survival::lung
   m <- fit_aftgee(survival::Surv(time, status) ~ age + ph.ecog, data = lung)
   S <- as.matrix(predict_aftgee(m, lung[1:3, ], times = c(200, 400)))
@@ -126,13 +119,15 @@ test_that("fit_aftgee() works with missing covariates and default times use the 
   expect_equal(dim(predict_aftgee(m, lung[1:3, c("age", "ph.ecog")])), c(3L, 20L))
 })
 
-test_that("fit_aftgee() takes B and passes ... to aftgee()", {
+test_that("fit_aftgee() reproduces aftgee::aftgee()", {
   skip_on_cran()
-  d <- survival::veteran; tt <- c(50, 100, 200)
-  set.seed(1); a <- fit(Surv(time, status) ~ age + karno, d, model = "aftgee")
-  b <- fit(Surv(time, status) ~ age + karno, d, model = "aftgee", spec = list(B = 0))
-  expect_null(b$model$beta.resmp); expect_true(NROW(a$model$beta.resmp) > 0)
-  expect_equal(as.matrix(predict(a, d, times = tt)), as.matrix(predict(b, d, times = tt)))
-  c <- fit_aftgee(Surv(time, status) ~ age + karno, d, B = 0, binit = "lm")
-  expect_equal(c$model$binit, "lm")
+  skip_if_not_installed("aftgee")
+  lung <- stats::na.omit(survival::lung[, c("time", "status", "age", "sex", "ph.ecog", "ph.karno")])
+  for (cs in list(list(Surv(time, status) ~ karno + age + celltype + trt, survival::veteran),
+                  list(Surv(time, status) ~ age + sex + ph.ecog + ph.karno, lung),
+                  list(Surv(time, status) ~ karno + age, transform(survival::veteran, status = 1)))) {
+    m <- fit_aftgee(cs[[1]], cs[[2]])
+    utils::capture.output(ref <- aftgee::aftgee(cs[[1]], cs[[2]], B = 0))
+    expect_equal(unname(m$model$coef.res), unname(ref$coef.res), tolerance = 1e-6)
+  }
 })

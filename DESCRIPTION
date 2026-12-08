@@ -37,7 +37,6 @@ Imports:
     functionals,
     nnls,
     rpart,
-    aftgee,
     aorsf,
     ranger,
     unsurv,
@@ -71,7 +70,8 @@ Suggests:
     cluster,
     pec,
     timereg,
-    flexsurv
+    flexsurv,
+    aftgee
 Roxygen: list(markdown = TRUE)
 RoxygenNote: 7.3.3
 Config/testthat/edition: 3

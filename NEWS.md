@@ -29,6 +29,13 @@
   generalized gamma our optimum is sometimes higher than flexsurv's default fit, and the Gompertz
   also fits where flexsurv's default start fails (pbc). flexsurv moves to Suggests (validation
   test only).
+* `fit_aftgee()` no longer needs aftgee. The induced-smoothing Gehan start (solved by Newton's
+  method) and the least-squares Buckley-James iteration of `aftgee::aftgee()` are reimplemented
+  in base R. Coefficients match aftgee to about 1e-8 and predictions are identical on veteran,
+  lung, pbc and rotterdam; it is up to 3 times faster. The arguments are now `tol` and `maxit`
+  (`corstr`, `B` and `...` are removed: with one subject per cluster the working correlation has
+  no effect, and the bootstrap variance was not used by predictions). `$model` holds `coef.res`,
+  `coef.init` and `iter`. aftgee moves to Suggests (validation test only).
 
 # survalis 2.4.12
 
