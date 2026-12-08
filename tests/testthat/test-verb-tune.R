@@ -69,17 +69,14 @@ test_that("partial grids work for every learner with a built-in tuner", {
     xgboost = data.frame(eta = c(0.1, 0.3)),
     coxboost = data.frame(stepno = c(20, 50)),
     ranger = data.frame(num.trees = c(50, 100)),
-    rsf = data.frame(ntree = c(50, 100)),
     cforest = data.frame(ntree = c(30, 60)),
-    blackboost = data.frame(mstop = c(20, 50)),
     survsvm = data.frame(gamma.mu = c(0.1, 1)),
     orsf = data.frame(n_tree = c(20, 40)),
     selectcox = data.frame(rule = c("aic", "p")),
     flexsurvreg = data.frame(dist = c("weibull", "lognormal"))
   )
   pkgs <- c(bnnsurv = NA, xgboost = "xgboost", coxboost = "CoxBoost",
-            ranger = "ranger", rsf = "randomForestSRC", cforest = "partykit",
-            blackboost = "mboost", survsvm = NA, orsf = "aorsf",
+            ranger = "ranger", cforest = "partykit", survsvm = NA, orsf = "aorsf",
             selectcox = "survival", flexsurvreg = "survival")
   for (id in names(grids)) {
     if (!is.na(pkgs[[id]]) && !requireNamespace(pkgs[[id]], quietly = TRUE)) next

@@ -517,7 +517,7 @@ plot_survmat <- function(S,
 }
 
 # Parallel Map over the elements of `l`. Forked workers (mclapply) hang when the parent has
-# already used OpenMP (xgboost, randomForestSRC, ...): libgomp's thread pool does not survive
+# already used OpenMP (xgboost, ...): libgomp's thread pool does not survive
 # fork(). Workers are therefore fresh PSOCK sessions, started with one OpenMP/BLAS thread each
 # (no oversubscription). Workers opened by an outer call (tune() over a grid) are reused.
 .par <- new.env(parent = emptyenv())

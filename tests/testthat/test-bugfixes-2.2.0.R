@@ -92,21 +92,21 @@ test_that("cv_summary counts only non-missing values", {
 })
 
 test_that("repeated resampling runs give identical results", {
-  e1 <- evaluate(f_vet, vet, model = "rsf", times = c(50, 100),
+  e1 <- evaluate(f_vet, vet, model = "ranger", times = c(50, 100),
                  resampling = cv(3, seed = 7), metrics = "cindex",
-                 spec = list(ntree = 50))
-  e2 <- evaluate(f_vet, vet, model = "rsf", times = c(50, 100),
+                 spec = list(num.trees = 50))
+  e2 <- evaluate(f_vet, vet, model = "ranger", times = c(50, 100),
                  resampling = cv(3, seed = 7), metrics = "cindex",
-                 spec = list(ntree = 50))
+                 spec = list(num.trees = 50))
   expect_equal(e1$per_split$value, e2$per_split$value)
 })
 
 test_that("tune keeps fixed engine arguments in the best spec", {
-  tn <- tune(f_vet, vet, model = "rsf", times = c(50, 100),
+  tn <- tune(f_vet, vet, model = "ranger", times = c(50, 100),
              grid = expand.grid(mtry = c(1, 2)), resampling = cv(3, seed = 1),
-             metric = "ibs", ntree = 50)
-  expect_equal(tn$fit$spec$ntree, 50)
-  expect_error(tune(f_vet, vet, model = "rsf", times = c(50, 100),
+             metric = "ibs", num.trees = 50)
+  expect_equal(tn$fit$spec$num.trees, 50)
+  expect_error(tune(f_vet, vet, model = "ranger", times = c(50, 100),
                     grid = expand.grid(mtry = c(1, 2)), mtry = 2),
                "both tuned in the grid and fixed")
 })
