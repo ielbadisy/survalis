@@ -7,10 +7,11 @@
   [`holdout()`](https://elbadisyimad.com/survalis/reference/resampling.md),
   [`groupcv()`](https://elbadisyimad.com/survalis/reference/resampling.md),
   [`bootstrap()`](https://elbadisyimad.com/survalis/reference/resampling.md))
-  are built in base R; rsample is no longer imported. Stratified folds
-  stay balanced to within one row per stratum; fold ids keep the
-  `Fold1`, `Repeat1.Fold1`, `Bootstrap1` form. Splits differ from 2.4.x
-  for a given seed.
+  are built in base R; rsample is no longer imported, and the
+  trapezoidal rule (ROC area, integrated SHAP) is computed in base R
+  instead of with pracma. Stratified folds stay balanced to within one
+  row per stratum; fold ids keep the `Fold1`, `Repeat1.Fold1`,
+  `Bootstrap1` form. Splits differ from 2.4.x for a given seed.
 
 ## survalis 2.4.12
 
