@@ -5,6 +5,9 @@
   computed in base R instead of with pracma. Stratified folds stay balanced to within one row per
   stratum; fold ids keep the `Fold1`, `Repeat1.Fold1`, `Bootstrap1` form. Splits differ from
   2.4.x for a given seed.
+* `fit_cforest()` now uses `partykit::cforest()` instead of `party::cforest()` (same arguments,
+  same conditional inference forest; party is no longer imported). Rows a split cannot route go
+  to the larger child, so predictions are deterministic.
 
 # survalis 2.4.12
 

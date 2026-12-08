@@ -1,7 +1,7 @@
 
 test_that("fit_cforest() returns a proper mlsurv_model wrapper", {
   skip_on_cran()
-  skip_if_not_installed("party")
+  skip_if_not_installed("partykit")
   skip_if_not_installed("survival")
 
   df <- survival::veteran
@@ -14,13 +14,13 @@ test_that("fit_cforest() returns a proper mlsurv_model wrapper", {
 
   expect_s3_class(mod, "mlsurv_model")
   expect_identical(mod$learner, "cforest")
-  expect_identical(attr(mod, "engine"), "party")
+  expect_identical(attr(mod, "engine"), "partykit")
   expect_true(!is.null(mod$model))
 })
 
 test_that("predict_cforest() returns bounded, monotone survival at requested times", {
   skip_on_cran()
-  skip_if_not_installed("party")
+  skip_if_not_installed("partykit")
   skip_if_not_installed("survival")
 
   df  <- survival::veteran
@@ -54,7 +54,7 @@ test_that("predict_cforest() returns bounded, monotone survival at requested tim
 
 test_that("predict_cforest() errors when newdata lacks required predictors", {
   skip_on_cran()
-  skip_if_not_installed("party")
+  skip_if_not_installed("partykit")
   skip_if_not_installed("survival")
 
   df  <- survival::veteran
@@ -76,7 +76,7 @@ test_that("predict_cforest() errors when newdata lacks required predictors", {
 
 test_that("tune_cforest() returns a compact grid and refit_best yields a fitted model", {
   skip_on_cran()
-  skip_if_not_installed("party")
+  skip_if_not_installed("partykit")
   skip_if_not_installed("survival")
 
   Surv <- survival::Surv
@@ -121,6 +121,6 @@ test_that("tune_cforest() returns a compact grid and refit_best yields a fitted 
 
   expect_s3_class(best_mod, "mlsurv_model")
   expect_identical(best_mod$learner, "cforest")
-  expect_identical(attr(best_mod, "engine"), "party")
+  expect_identical(attr(best_mod, "engine"), "partykit")
   expect_true(!is.null(best_mod$model))
 })
