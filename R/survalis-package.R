@@ -76,7 +76,6 @@ survival::Surv
 #' @importFrom utils capture.output getFromNamespace
 #' @importFrom ggplot2 geom_jitter geom_smooth geom_errorbar geom_abline coord_fixed coord_flip coord_cartesian geom_col
 #' @importFrom stats pnorm
-#' @importFrom pracma trapz
 #' @importFrom gower gower_dist
 #' @importFrom glmnet glmnet
 #' @importFrom ggplot2 ggplot aes geom_line geom_point geom_col

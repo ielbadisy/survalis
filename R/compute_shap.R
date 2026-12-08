@@ -132,7 +132,7 @@ rownames(phi_matrix) <- phi_wide$feature
 agg_phi <- switch(
 method,
 meanabs = apply(phi_matrix, 1, function(row) mean(abs(row))),
-integral = apply(phi_matrix, 1, function(row) trapz(times, row))
+integral = apply(phi_matrix, 1, function(row) .trapz(times, row))
 )
 
 result_agg <- data.frame(

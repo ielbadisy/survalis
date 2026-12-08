@@ -96,7 +96,7 @@ roc_survmat <- function(object, predicted, t_star) {
   fpr <- c(0, 1 - curve$specificity, 1)
   tpr <- c(0, curve$sensitivity, 1)
   ord <- order(fpr, tpr)
-  auc_val <- pracma::trapz(fpr[ord], tpr[ord])
+  auc_val <- .trapz(fpr[ord], tpr[ord])
 
   out <- list(curve = curve, auc = auc_val, t_star = t_star)
   class(out) <- "roc_survmat"
@@ -133,3 +133,6 @@ plot.roc_survmat <- function(x, title = NULL, subtitle = NULL, caption = NULL, c
 plot_roc <- function(x, ...) {
   plot.roc_survmat(x, ...)
 }
+
+# Trapezoidal rule (area under the piecewise-linear curve through (x, y)).
+.trapz <- function(x, y) sum(diff(x) * (y[-1L] + y[-length(y)])) / 2
