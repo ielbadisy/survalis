@@ -13,3 +13,4 @@
 tests/testthat/errors.log
 
 /docs/
+tests/testthat/_problems/
