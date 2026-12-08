@@ -32,6 +32,30 @@
   `coxph` (or a Kaplan-Meier `survfit` when no term is kept); the engine
   attribute is `"survival"`. pec moves to Suggests (validation test
   only).
+- `fit_aalen()` no longer needs timereg. The least-squares Aalen
+  estimator is computed directly (risk-set X’X by reverse cumulative
+  sums, about 5 times faster on rotterdam). Tied event times are handled
+  together, so the fit is deterministic (timereg breaks ties at random).
+  It equals
+  [`timereg::aalen()`](https://rdrr.io/pkg/timereg/man/aalen.html) on
+  untied data (max \|dS\| 5e-13 on veteran, lung, pbc, rotterdam) and
+  [`survival::aareg()`](https://rdrr.io/pkg/survival/man/aareg.html) on
+  tied data (1e-14). The unused `n.sim` and `resample.iid` arguments are
+  removed. timereg moves to Suggests (validation test only).
+- `fit_flexsurvreg()` no longer needs flexsurv (and its tidyverse and
+  rstpm2 stack). Weibull, exponential, log-normal and log-logistic
+  models are fitted with
+  [`survival::survreg()`](https://rdrr.io/pkg/survival/man/survreg.html);
+  the Gompertz and generalized gamma by maximum likelihood in base R.
+  Supported `dist`: `"weibull"`, `"exponential"`, `"lognormal"`,
+  `"loglogistic"`, `"gompertz"`, `"gengamma"` (and the flexsurv names
+  `"exp"`, `"lnorm"`, `"llogis"`). Estimates match
+  [`flexsurv::flexsurvreg()`](https://chjackson.github.io/flexsurv/reference/flexsurvreg.html)
+  (same log-likelihood; started from our estimates flexsurv stays there,
+  max \|dS\| 2e-12); for the generalized gamma our optimum is sometimes
+  higher than flexsurv’s default fit, and the Gompertz also fits where
+  flexsurv’s default start fails (pbc). flexsurv moves to Suggests
+  (validation test only).
 
 ## survalis 2.4.12
 
