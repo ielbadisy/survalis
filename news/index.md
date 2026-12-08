@@ -19,6 +19,19 @@
   arguments, same conditional inference forest; party is no longer
   imported). Rows a split cannot route go to the larger child, so
   predictions are deterministic.
+- `fit_selectcox()` no longer needs pec (and its rms, riskRegression,
+  timereg stack). The fast backward elimination of
+  [`rms::fastbw()`](https://rdrr.io/pkg/rms/man/fastbw.html) is
+  reimplemented on a
+  [`survival::coxph()`](https://rdrr.io/pkg/survival/man/coxph.html) fit
+  and the selected model is refitted with `coxph(ties = "efron")`. It
+  reproduces
+  [`pec::selectCox()`](https://rdrr.io/pkg/pec/man/selectCox.html): same
+  selected terms and survival predictions to about 1e-6 on veteran, lung
+  and pbc, for both rules. `$model` is now `list(fit, In)` with a
+  `coxph` (or a Kaplan-Meier `survfit` when no term is kept); the engine
+  attribute is `"survival"`. pec moves to Suggests (validation test
+  only).
 
 ## survalis 2.4.12
 
