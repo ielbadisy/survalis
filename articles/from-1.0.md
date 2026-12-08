@@ -133,8 +133,8 @@ evaluate(Surv(time, status) ~ age + karno, veteran, model = expo,
 #> <survalis_eval> model = exponential
 #> <survalis_resampling> 3-fold CV, strata = status, seed = 1
 #>   grid: 2 times in [90, 180]
-#>   cindex  0.7077  (sd 0.0436, 95% [0.6583, 0.7570], n = 3)
-#>   ibs     0.1801  (sd 0.0100, 95% [0.1688, 0.1914], n = 3)
+#>   cindex  0.7149  (sd 0.0439, 95% [0.6652, 0.7646], n = 3)
+#>   ibs     0.1811  (sd 0.0243, 95% [0.1536, 0.2086], n = 3)
 ```
 
 ## Other changes on purpose

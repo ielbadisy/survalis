@@ -158,8 +158,8 @@ evaluate(m, times = c(90, 180, 365), resampling = cv(3))
 #> <survalis_eval> model = ranger
 #> <survalis_resampling> 3-fold CV, strata = status
 #>   grid: 3 times in [90, 365]
-#>   cindex  0.6114  (sd 0.0399, 95% [0.5662, 0.6566], n = 3)
-#>   ibs     0.1797  (sd 0.0150, 95% [0.1626, 0.1967], n = 3)
+#>   cindex  0.5688  (sd 0.0751, 95% [0.4839, 0.6538], n = 3)
+#>   ibs     0.1705  (sd 0.0199, 95% [0.1480, 0.1931], n = 3)
 
 # train / test split
 idx <- seq_len(100)

@@ -11,7 +11,7 @@ with a one-line description of each."><meta property="og:image" content="https:/
 
     <a class="navbar-brand me-2" href="../index.html">survalis</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.4.12</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -165,19 +165,19 @@ calibration and <code>metrics = "auc"</code> summarises the ROC curve.</p></div>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   grid: 2 times in [90, 180]</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   $result:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   feature feature_value id time      surv type</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1   karno      10.00000  1   90 0.2099627  ice</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2   karno      14.68421  1   90 0.2099627  ice</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3   karno      19.36842  1   90 0.2077350  ice</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4   karno      24.05263  1   90 0.2077350  ice</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5   karno      28.73684  1   90 0.2572695  ice</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1   karno      10.00000  1   90 0.2039734  ice</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2   karno      14.68421  1   90 0.2039734  ice</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3   karno      19.36842  1   90 0.2021121  ice</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4   karno      24.05263  1   90 0.2021121  ice</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5   karno      28.73684  1   90 0.2684935  ice</span>
 <span class="r-in"><span><span class="fu">interpret</span><span class="op">(</span><span class="va">m</span>, <span class="st">"varimp"</span>, times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">90</span>, <span class="fl">180</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> &lt;survalis_interpret&gt; method = varimp  |  model = ranger</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   grid: 2 times in [90, 180]</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   $result:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    feature importance importance_05 importance_95 scaled_importance</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1    karno 0.13143405    0.10691343    0.16289422         100.00000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 celltype 0.07373054    0.05816584    0.08608992          56.09699</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3      age 0.03967214    0.02949784    0.04692894          30.18406</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1    karno 0.13215774    0.10682435    0.16115000         100.00000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 celltype 0.06759848    0.05764229    0.08145772          51.14984</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3      age 0.04258989    0.03744204    0.04770951          32.22655</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu">interpret</span><span class="op">(</span><span class="va">m</span>, <span class="st">"roc"</span>, eval_time <span class="op">=</span> <span class="fl">180</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="interpret-1.png" alt="" width="700" height="433"></span>
 </code></pre></div>

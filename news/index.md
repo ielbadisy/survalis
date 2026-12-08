@@ -1,5 +1,17 @@
 # Changelog
 
+## survalis 2.5.0
+
+- Fewer dependencies. Resampling splits
+  ([`cv()`](https://elbadisyimad.com/survalis/reference/resampling.md),
+  [`holdout()`](https://elbadisyimad.com/survalis/reference/resampling.md),
+  [`groupcv()`](https://elbadisyimad.com/survalis/reference/resampling.md),
+  [`bootstrap()`](https://elbadisyimad.com/survalis/reference/resampling.md))
+  are built in base R; rsample is no longer imported. Stratified folds
+  stay balanced to within one row per stratum; fold ids keep the
+  `Fold1`, `Repeat1.Fold1`, `Bootstrap1` form. Splits differ from 2.4.x
+  for a given seed.
+
 ## survalis 2.4.12
 
 - [`estimate()`](https://elbadisyimad.com/survalis/reference/estimate.md):

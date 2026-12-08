@@ -94,12 +94,12 @@ tuned <- tune(Surv(time, status) ~ age + karno, veteran, "ranger",
 tuned
 #> <survalis_tune> model = ranger  |  optimise ibs over 4 configs
 #> <survalis_resampling> 3-fold CV, strata = status
-#>   best: num.trees = 100, mtry = 2, min.node.size = 15
-#>   ibs at best: 0.2016
+#>   best: num.trees = 300, mtry = 2, min.node.size = 15
+#>   ibs at best: 0.1981
 predict(tuned, veteran[1:3, ], times = c(90, 180))
 #> <survmat> survival  |  3 obs x 2 times  [90, 180]
 #>           t=90     t=180
-#> [1,] 0.3742667 0.1699102
-#> [2,] 0.8498103 0.3458225
-#> [3,] 0.5941357 0.3412420
+#> [1,] 0.3383900 0.1599253
+#> [2,] 0.8528932 0.3575997
+#> [3,] 0.5835591 0.3244405
 ```

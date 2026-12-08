@@ -97,11 +97,11 @@ cmp
 #> <survalis_resampling> 3-fold CV, strata = status
 #> 
 #>   cindex (higher is better):
-#>    * coxph            0.7282  (se 0.0229)
-#>      ranger           0.6617  (se 0.0300)
+#>    * coxph            0.7196  (se 0.0109)
+#>      ranger           0.6429  (se 0.0190)
 #> 
 #>   ibs (lower is better):
-#>    * coxph            0.1496  (se 0.0071)
-#>      ranger           0.1609  (se 0.0046)
+#>    * coxph            0.1527  (se 0.0232)
+#>      ranger           0.1641  (se 0.0134)
 plot(cmp)
 ```
