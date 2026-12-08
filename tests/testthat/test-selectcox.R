@@ -1,7 +1,6 @@
 
 test_that("fit_selectcox() returns a proper mlsurv_model wrapper", {
   skip_on_cran()
-  skip_if_not_installed("pec")
   skip_if_not_installed("survival")
 
   df <- survival::veteran
@@ -15,13 +14,12 @@ test_that("fit_selectcox() returns a proper mlsurv_model wrapper", {
 
   expect_s3_class(mod, "mlsurv_model")
   expect_identical(mod$learner, "selectcox")
-  expect_identical(attr(mod, "engine"), "selectCox")
+  expect_identical(attr(mod, "engine"), "survival")
   expect_true(!is.null(mod$model))
 })
 
 test_that("predict_selectcox() returns bounded, monotone survival at requested times", {
   skip_on_cran()
-  skip_if_not_installed("pec")
   skip_if_not_installed("survival")
 
   df  <- survival::veteran
@@ -56,7 +54,6 @@ test_that("predict_selectcox() returns bounded, monotone survival at requested t
 
 test_that("predict_selectcox() errors when newdata lacks required predictors", {
   skip_on_cran()
-  skip_if_not_installed("pec")
   skip_if_not_installed("survival")
 
   df  <- survival::veteran
@@ -80,7 +77,6 @@ test_that("predict_selectcox() errors when newdata lacks required predictors", {
 
 test_that("tune_selectcox() returns a compact grid and refit_best yields a fitted model", {
   skip_on_cran()
-  skip_if_not_installed("pec")
   skip_if_not_installed("survival")
 
   Surv <- survival::Surv
@@ -119,6 +115,26 @@ test_that("tune_selectcox() returns a compact grid and refit_best yields a fitte
 
   expect_s3_class(best_mod, "mlsurv_model")
   expect_identical(best_mod$learner, "selectcox")
-  expect_identical(attr(best_mod, "engine"), "selectCox")
+  expect_identical(attr(best_mod, "engine"), "survival")
   expect_true(!is.null(attr(best_mod, "tuning_results")))
+})
+
+test_that("fit_selectcox() reproduces pec::selectCox() terms and predictions", {
+  skip_on_cran()
+  skip_if_not_installed("pec")
+  Surv <- survival::Surv
+  pbc <- survival::pbc[, c("time", "status", "trt", "age", "sex", "ascites", "edema", "bili", "chol",
+                           "albumin", "copper", "ast", "platelet", "protime", "stage")]
+  pbc <- stats::na.omit(pbc); pbc$status <- as.integer(pbc$status == 2); pbc$edema <- factor(pbc$edema)
+  cases <- list(list(Surv(time, status) ~ trt + celltype + karno + diagtime + age + prior, survival::veteran),
+                list(Surv(time, status) ~ ., pbc))
+  for (cs in cases) for (rule in c("aic", "p")) {
+    f <- stats::formula(stats::terms(cs[[1]], data = cs[[2]]))
+    ref <- pec::selectCox(f, cs[[2]], rule = rule)
+    mod <- fit_selectcox(f, cs[[2]], rule = rule)
+    expect_setequal(mod$model$In, ref$In)
+    tm <- stats::quantile(cs[[2]]$time, c(.25, .5, .75))
+    expect_equal(unname(as.matrix(predict_selectcox(mod, cs[[2]], tm))),
+                 unname(pec::predictSurvProb(ref, cs[[2]], tm)), tolerance = 1e-5)
+  }
 })

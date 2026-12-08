@@ -3,7 +3,6 @@ f <- Surv(time, status) ~ age + karno + celltype
 skip_verb <- function() {
   testthat::skip_on_cran()
   testthat::skip_if_not_installed("survival")
-  testthat::skip_if_not_installed("pec")
 }
 
 test_that("fit() validates the outcome and the model id", {

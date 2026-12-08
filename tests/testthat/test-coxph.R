@@ -1,7 +1,6 @@
 test_that("fit_coxph() fits a Cox model and returns expected structure", {
   testthat::skip_on_cran()
   testthat::skip_if_not_installed("survival")
-  testthat::skip_if_not_installed("pec")
 
   df <- survival::veteran
 
@@ -22,7 +21,6 @@ test_that("fit_coxph() fits a Cox model and returns expected structure", {
 test_that("predict_coxph() returns survival probabilities with correct shape and names", {
   testthat::skip_on_cran()
   testthat::skip_if_not_installed("survival")
-  testthat::skip_if_not_installed("pec")
 
   set.seed(123)
   df <- survival::veteran
@@ -49,7 +47,6 @@ test_that("predict_coxph() returns survival probabilities with correct shape and
 test_that("predict_coxph() errors on missing predictors in newdata", {
   testthat::skip_on_cran()
   testthat::skip_if_not_installed("survival")
-  testthat::skip_if_not_installed("pec")
 
   df <- survival::veteran
   mod <- fit_coxph(Surv(time, status) ~ age + karno + celltype, data = df)
@@ -64,7 +61,6 @@ test_that("predict_coxph() errors on missing predictors in newdata", {
 test_that("predict_coxph() warns if learner field is not 'coxph'", {
   testthat::skip_on_cran()
   testthat::skip_if_not_installed("survival")
-  testthat::skip_if_not_installed("pec")
 
   df <- survival::veteran
   mod <- fit_coxph(Surv(time, status) ~ age + karno + celltype, data = df)

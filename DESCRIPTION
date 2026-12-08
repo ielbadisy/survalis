@@ -39,7 +39,6 @@ Imports:
     rpart,
     aftgee,
     aorsf,
-    pec,
     ranger,
     unsurv,
     randomForestSRC,
@@ -71,7 +70,8 @@ Suggests:
     covr,
     timeROC,
     patchwork,
-    cluster
+    cluster,
+    pec
 Roxygen: list(markdown = TRUE)
 RoxygenNote: 7.3.3
 Config/testthat/edition: 3

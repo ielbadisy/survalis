@@ -30,7 +30,6 @@ test_that("a grid containing 0 is accepted and gives S(0) = 1", {
   expect_equal(.resolve_times(c(100, 0, 50), NULL), c(0, 50, 100))
   skip_on_cran()
   skip_if_not_installed("survival")
-  skip_if_not_installed("pec")
   f <- Surv(time, status) ~ age + karno
   for (l in c("coxph", "ranger", "rpart", "rpsurv", "xgboost", "glmnet")) {
     m <- fit(f, veteran, l)

@@ -2,7 +2,6 @@ f <- Surv(time, status) ~ age + karno + celltype
 skip_verb <- function() {
   testthat::skip_on_cran()
   testthat::skip_if_not_installed("ranger")
-  testthat::skip_if_not_installed("pec")
 }
 
 mk <- function() fit(f, veteran, "ranger", spec = list(num.trees = 80), seed = 1)

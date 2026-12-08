@@ -80,7 +80,7 @@ test_that("partial grids work for every learner with a built-in tuner", {
   pkgs <- c(bnnsurv = NA, xgboost = "xgboost", coxboost = "CoxBoost",
             ranger = "ranger", rsf = "randomForestSRC", cforest = "partykit",
             blackboost = "mboost", survsvm = NA, orsf = "aorsf",
-            selectcox = "pec", flexsurvreg = "flexsurv")
+            selectcox = "survival", flexsurvreg = "flexsurv")
   for (id in names(grids)) {
     if (!is.na(pkgs[[id]]) && !requireNamespace(pkgs[[id]], quietly = TRUE)) next
     t <- tune(f, veteran, id, grid = grids[[id]], times = c(90, 180),
