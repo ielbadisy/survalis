@@ -1,6 +1,6 @@
 #' Fit a Conditional Inference Survival Forest
 #'
-#' Fits a survival forest model using the `party::cforest()` implementation
+#' Fits a survival forest model using the `partykit::cforest()` implementation
 #' of conditional inference trees for right-censored survival data.
 #'
 #' @param formula A `Surv()` survival formula specifying the outcome and predictors.
@@ -18,7 +18,7 @@
 #'   (default = `TRUE`).
 #' @param fraction Proportion of samples to draw if `replace = FALSE`
 #'   (default = `0.632`).
-#' @param ... Additional arguments passed to `cforest_control()`.
+#' @param ... Additional arguments passed to `partykit::ctree_control()`.
 #'
 #' @return An object of class `"mlsurv_model"`, containing:
 #'   \item{model}{The fitted `cforest` model.}
@@ -26,11 +26,11 @@
 #'   \item{formula}{The model formula.}
 #'   \item{data}{The training data.}
 #'
-#' @details This function wraps `party::cforest()` to fit a conditional inference
+#' @details This function wraps `partykit::cforest()` to fit a conditional inference
 #'   forest for survival analysis, returning an `mlsurv_model` object compatible
 #'   with `predict_cforest()` and the `survalis` framework.
 #'
-#' @examplesIf requireNamespace("party", quietly = TRUE)
+#' @examplesIf requireNamespace("partykit", quietly = TRUE)
 #' mod <- fit_cforest(Surv(time, status) ~ age + celltype + karno, data = veteran)
 #' head(predict_cforest(mod, newdata = veteran[1:5, ], times = c(100, 200)))
 #'
@@ -46,26 +46,22 @@ fit_cforest <- function(formula, data,
                         replace = TRUE,
                         fraction = 0.632,
                         ...) {
-  stopifnot(requireNamespace("party", quietly = TRUE))
-
-  # party caps mtry at the number of inputs with a warning on every tree
+  # partykit caps mtry at the number of inputs with a warning on every tree
   # set; cap it here once so tuning grids shared across data sets stay quiet.
   n_inputs <- length(attr(stats::terms(formula, data = data), "term.labels"))
   mtry <- min(mtry, max(1L, n_inputs))
 
-  model <- party::cforest(
+  # majority = TRUE: rows a split cannot route (e.g. a factor level unseen in a node) go to
+  # the larger child, as in party, instead of a random one that makes predict() stochastic.
+  model <- partykit::cforest(
     formula = formula,
     data = data,
-    controls = party::cforest_control(
-      teststat = teststat,
-      testtype = testtype,
-      mincriterion = mincriterion,
-      ntree = ntree,
-      mtry = mtry,
-      replace = replace,
-      fraction = fraction,
-      ...
-    )
+    control = partykit::ctree_control(teststat = teststat, testtype = testtype,
+                                      mincriterion = mincriterion, saveinfo = FALSE,
+                                      majority = TRUE, ...),
+    ntree = ntree,
+    mtry = mtry,
+    perturb = list(replace = replace, fraction = fraction)
   )
 
   structure(
@@ -76,7 +72,7 @@ fit_cforest <- function(formula, data,
       data = data
     ),
     class = "mlsurv_model",
-    engine = "party"
+    engine = "partykit"
   )
 }
 
@@ -99,7 +95,7 @@ fit_cforest <- function(formula, data,
 #'   read as step functions at the requested time points, with survival equal
 #'   to 1 before the first time in each curve.
 #'
-#' @examplesIf requireNamespace("party", quietly = TRUE)
+#' @examplesIf requireNamespace("partykit", quietly = TRUE)
 #' mod <- fit_cforest(Surv(time, status) ~ age + celltype + karno, data = veteran)
 #' predict_cforest(mod, newdata = veteran[1:5, ], times = c(100, 200, 300))
 #'
@@ -115,8 +111,6 @@ predict_cforest <- function(object, newdata, times, ...) {
   }
 
 
-
-  stopifnot(requireNamespace("party", quietly = TRUE))
 
   newdata <- as.data.frame(newdata)
 
@@ -170,7 +164,7 @@ predict_cforest <- function(object, newdata, times, ...) {
 #' @details Cross-validation is performed using `cv_survlearner()` and results
 #'   are sorted in descending order of the first metric specified in `metrics`.
 #'
-#' @examplesIf requireNamespace("party", quietly = TRUE)
+#' @examplesIf requireNamespace("partykit", quietly = TRUE)
 #' grid <- expand.grid(
 #'   ntree = c(50, 100),
 #'   mtry = c(2, 4),
