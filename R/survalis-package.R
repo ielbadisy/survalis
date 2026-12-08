@@ -49,7 +49,6 @@ survival::Surv
 
 
 #' @importFrom survival Surv survfit coxph aareg concordance
-#' @importFrom flexsurv flexsurvreg
 #' @importFrom randomForestSRC rfsrc
 #' @importFrom partykit cforest
 #' @importFrom mboost blackboost
