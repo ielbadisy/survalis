@@ -1,7 +1,8 @@
 # survalis 2.5.0
 
 * Fewer dependencies. Resampling splits (`cv()`, `holdout()`, `groupcv()`, `bootstrap()`) are built
-  in base R; rsample is no longer imported. Stratified folds stay balanced to within one row per
+  in base R; rsample is no longer imported, and the trapezoidal rule (ROC area, integrated SHAP) is
+  computed in base R instead of with pracma. Stratified folds stay balanced to within one row per
   stratum; fold ids keep the `Fold1`, `Repeat1.Fold1`, `Bootstrap1` form. Splits differ from
   2.4.x for a given seed.
 

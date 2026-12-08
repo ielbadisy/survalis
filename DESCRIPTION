@@ -58,7 +58,6 @@ Imports:
     timereg,
     partykit,
     gower,
-    pracma,
     basetable (>= 1.4.5),
     glue,
     cli,
