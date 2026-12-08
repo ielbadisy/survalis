@@ -14,6 +14,12 @@
   selected terms and survival predictions to about 1e-6 on veteran, lung and pbc, for both rules.
   `$model` is now `list(fit, In)` with a `coxph` (or a Kaplan-Meier `survfit` when no term is
   kept); the engine attribute is `"survival"`. pec moves to Suggests (validation test only).
+* `fit_aalen()` no longer needs timereg. The least-squares Aalen estimator is computed directly
+  (risk-set X'X by reverse cumulative sums, about 5 times faster on rotterdam). Tied event times
+  are handled together, so the fit is deterministic (timereg breaks ties at random). It equals
+  `timereg::aalen()` on untied data (max |dS| 5e-13 on veteran, lung, pbc, rotterdam) and
+  `survival::aareg()` on tied data (1e-14). The unused `n.sim` and `resample.iid` arguments are
+  removed. timereg moves to Suggests (validation test only).
 
 # survalis 2.4.12
 
