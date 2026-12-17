@@ -34,9 +34,9 @@
 #'   configuration), `results` (the scored grid), `best` (one-row best config),
 #'   `times`, `resampling`, `metric`, `model`.
 #'
-#' @examplesIf requireNamespace("ranger", quietly = TRUE)
-#' tuned <- tune(Surv(time, status) ~ age + karno, veteran, "ranger",
-#'               grid = expand.grid(num.trees = c(100, 300), mtry = 2, min.node.size = c(5, 15)),
+#' @examples
+#' tuned <- tune(Surv(time, status) ~ age + karno, veteran, "fastgbm",
+#'               grid = expand.grid(ntrees = c(100, 300), learning_rate = c(0.03, 0.1)),
 #'               times = c(90, 180), resampling = cv(3), metric = "ibs")
 #' tuned
 #' predict(tuned, veteran[1:3, ], times = c(90, 180))

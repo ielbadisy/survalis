@@ -62,11 +62,9 @@ configuration is refit on the full data and returned as a ready-to-use
 \code{survalis_fit}.
 }
 \examples{
-\dontshow{if (requireNamespace("ranger", quietly = TRUE)) withAutoprint(\{ # examplesIf}
-tuned <- tune(Surv(time, status) ~ age + karno, veteran, "ranger",
-              grid = expand.grid(num.trees = c(100, 300), mtry = 2, min.node.size = c(5, 15)),
+tuned <- tune(Surv(time, status) ~ age + karno, veteran, "fastgbm",
+              grid = expand.grid(ntrees = c(100, 300), learning_rate = c(0.03, 0.1)),
               times = c(90, 180), resampling = cv(3), metric = "ibs")
 tuned
 predict(tuned, veteran[1:3, ], times = c(90, 180))
-\dontshow{\}) # examplesIf}
 }
