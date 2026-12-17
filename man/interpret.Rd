@@ -82,13 +82,11 @@ included: restrict it with \code{features_to_change}. The integrated PDP and the
 integrated ALE and SHAP \code{"meanabs"} are unweighted means over the grid points.
 }
 \examples{
-\dontshow{if (requireNamespace("ranger", quietly = TRUE)) withAutoprint(\{ # examplesIf}
-m <- fit(Surv(time, status) ~ age + karno + celltype, veteran, "ranger",
-         spec = list(num.trees = 100))
+m <- fit(Surv(time, status) ~ age + karno + celltype, veteran, "fastgbm",
+         spec = list(ntrees = 100))
 interpret(m, "pdp", feature = "karno", times = c(90, 180))
 interpret(m, "varimp", times = c(90, 180))
 plot(interpret(m, "roc", eval_time = 180))
-\dontshow{\}) # examplesIf}
 }
 \seealso{
 For scalar summaries use \code{\link[=evaluate]{evaluate()}}: \code{metrics = "ece"} summarises
