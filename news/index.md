@@ -24,7 +24,8 @@
   [`party::cforest()`](https://rdrr.io/pkg/party/man/cforest.html) (same
   arguments, same conditional inference forest; party is no longer
   imported). Rows a split cannot route go to the larger child, so
-  predictions are deterministic.
+  predictions are deterministic. coin is now imported: partykit needs it
+  to split on a survival outcome.
 - `fit_selectcox()` no longer needs pec (and its rms, riskRegression,
   timereg stack). The fast backward elimination of
   [`rms::fastbw()`](https://rdrr.io/pkg/rms/man/fastbw.html) is
