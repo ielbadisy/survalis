@@ -1,0 +1,68 @@
+# Coverage of conformal() checked against simulated true event times
+gen <- function(n) {
+  x1 <- runif(n); x2 <- rbinom(n, 1, .5)
+  T <- rweibull(n, 1.5, 100 * exp(-1.2 * x1 + .5 * x2 + .8 * x1^2)); C <- rexp(n, 1 / 150)
+  data.frame(x1, x2, T, C, time = pmin(T, C), status = as.integer(T <= C))
+}
+FO <- Surv(time, status) ~ x1 + x2
+set.seed(11); TR <- gen(800); TE <- gen(4000)
+SM <- TR[1:150, ]
+
+test_that("csd calibrates the survival curve (S(T) about uniform)", {
+  skip_on_cran()
+  cs <- conformal(FO, TR, "fastgbm", "csd", seed = 1)
+  P <- predict(cs, TE, times = seq(1, 400, 1))
+  expect_s3_class(P, "survmat")
+  M <- as.matrix(P)
+  expect_true(all(M >= 0 & M <= 1) && all(diff(t(M)) <= 1e-12))
+  st <- survalis:::.surv_at(M, attr(P, "times"), TE$T)
+  for (r in c(.25, .5, .75)) expect_lt(abs(mean(st <= r) - r), 0.05)
+})
+
+test_that("csd shift equals the Monte Carlo KM sampling of Qi et al.", {
+  skip_on_cran()
+  set.seed(3); d <- gen(200)
+  cs <- conformal(FO, d, "coxph", "csd", levels = c(.25, .5, .75), seed = 2)
+  set.seed(2); s <- survalis:::.split_idx(nrow(d), .5); ca <- d[s$ca, ]
+  S <- as.matrix(predict(cs$fit, ca, times = cs$grid))
+  km <- survival::survfit(Surv(time, status) ~ 1, ca); R <- 1000; m <- nrow(ca)
+  draw <- function(cj) {
+    u <- runif(R) * summary(km, times = cj, extend = TRUE)$surv
+    vapply(u, function(v) { j <- which(km$surv <= v)[1]; if (is.na(j)) Inf else km$time[j] }, 0)
+  }
+  set.seed(5)
+  tt <- t(vapply(seq_len(m), function(j) if (ca$status[j] == 1) rep(ca$time[j], R) else draw(ca$time[j]),
+                 numeric(R)))
+  mc <- vapply(seq_along(cs$rho), function(k) {
+    sc <- sort(as.vector(survalis:::.surv_inv(S, cs$grid, cs$rho[k], extrap = TRUE) - tt))
+    sc[ceiling(length(sc) * min(1, ceiling(cs$rho[k] * (m + 1)) / m))]
+  }, 0)
+  expect_equal(cs$eta, mc, tolerance = 0.05)
+})
+
+test_that("cdr lower bound covers at 1 - alpha and stays below c0", {
+  skip_on_cran()
+  for (cens in c("marginal", "covariates")) {
+    cd <- conformal(FO, TR, "fastgbm", "cdr", ctime = "C", cens = cens, seed = 1)
+    L <- predict(cd, TE)$lower
+    expect_gt(mean(TE$T >= L), 0.87)
+    expect_true(all(L <= cd$c0))
+  }
+  fixed <- conformal(FO, TR, "coxph", "cdr", ctime = "C", c0 = 100, seed = 1)
+  expect_equal(fixed$c0, 100)
+})
+
+test_that("bootstrap interval covers at about 1 - alpha", {
+  skip_on_cran()
+  b <- predict(conformal(FO, TR, "coxph", "bootstrap", alpha = 0.1, seed = 1), TE)
+  expect_true(all(b$lower <= b$upper))
+  expect_gt(mean(TE$T >= b$lower & TE$T <= b$upper), 0.86)
+  cv <- predict(conformal(FO, TR, "coxph", "bootstrap", cens = "covariates", seed = 1), TE)
+  expect_gt(mean(TE$T >= cv$lower & TE$T <= cv$upper), 0.86)
+})
+
+test_that("conformal() input errors and print", {
+  expect_error(conformal(FO, SM, "coxph", "cdr"), "ctime")
+  expect_error(conformal(FO, SM, "coxph", alpha = 1), "alpha")
+  expect_output(print(conformal(FO, SM, "coxph", "cdr", ctime = "C", c0 = 100, seed = 1)), "c0 = 100")
+})
