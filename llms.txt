@@ -660,9 +660,9 @@ citation("survalis")
 
 ## Verbs
 
-Fit a learner, predict, evaluate, compare, tune, interpret and estimate
-contrasts from one formula and one dataset. Every learner, built in or
-your own, goes in `model`.
+Fit a learner, predict, evaluate, compare, tune, interpret, estimate
+contrasts and build conformal predictions from one formula and one
+dataset. Every learner, built in or your own, goes in `model`.
 
 - [`fit()`](https://elbadisyimad.com/survalis/reference/fit.md) : Fit a
   survival learner
@@ -684,6 +684,10 @@ your own, goes in `model`.
   : Plot an interpretation
 - [`estimate()`](https://elbadisyimad.com/survalis/reference/estimate.md)
   : Standardised causal-style contrast for a binary treatment
+- [`conformal()`](https://elbadisyimad.com/survalis/reference/conformal.md)
+  : Conformal prediction for survival times
+- [`predict(`*`<survalis_conformal>`*`)`](https://elbadisyimad.com/survalis/reference/predict.survalis_conformal.md)
+  : Predict from a conformal survival model
 - [`as.data.frame(`*`<survmat>`*`)`](https://elbadisyimad.com/survalis/reference/survalis-tidiers.md)
   [`as.data.frame(`*`<survalis_fit>`*`)`](https://elbadisyimad.com/survalis/reference/survalis-tidiers.md)
   [`as.data.frame(`*`<survalis_eval>`*`)`](https://elbadisyimad.com/survalis/reference/survalis-tidiers.md)

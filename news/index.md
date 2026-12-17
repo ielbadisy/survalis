@@ -2,12 +2,27 @@
 
 ## survalis 2.5.0
 
+- New verb
+  [`conformal()`](https://elbadisyimad.com/survalis/reference/conformal.md):
+  conformal prediction for survival times on top of any learner, with a
+  [`predict()`](https://rdrr.io/r/stats/predict.html) method. Three
+  methods: `"csd"` (Qi, Yu and Greiner 2024) recalibrates the whole
+  predicted survival curve, with censored subjects handled by
+  Kaplan-Meier sampling, computed exactly rather than by Monte Carlo;
+  `"cdr"` (Candes, Lei and Ren 2023) gives a lower predictive bound
+  under Type I censoring (`ctime`), with a data-chosen threshold `c0`
+  and optional covariate-dependent censoring weights; `"bootstrap"`
+  (Qin, Piao, Ning and Shen 2025) gives a two-sided interval under
+  general right censoring, with Kaplan-Meier or Cox censoring weights.
+  Tests check coverage against simulated true event times.
+
 - Removed learners: `rsf` (`fit_rsf()`, `predict_rsf()`, `tune_rsf()`,
   randomForestSRC) and `blackboost` (`fit_blackboost()`,
   `predict_blackboost()`, `tune_blackboost()`, mboost). Use `ranger` or
   `orsf` for random survival forests and `fastgbm` or `xgboost` for
   gradient boosting. `fit_survmetalearner()` now defaults to
   `learners = c("coxph", "glmnet", "ranger")`.
+
 - Fewer dependencies. Resampling splits
   ([`cv()`](https://elbadisyimad.com/survalis/reference/resampling.md),
   [`holdout()`](https://elbadisyimad.com/survalis/reference/resampling.md),
@@ -18,6 +33,7 @@
   instead of with pracma. Stratified folds stay balanced to within one
   row per stratum; fold ids keep the `Fold1`, `Repeat1.Fold1`,
   `Bootstrap1` form. Splits differ from 2.4.x for a given seed.
+
 - `fit_cforest()` now uses
   [`partykit::cforest()`](https://rdrr.io/pkg/partykit/man/cforest.html)
   instead of
@@ -26,6 +42,7 @@
   imported). Rows a split cannot route go to the larger child, so
   predictions are deterministic. coin is now imported: partykit needs it
   to split on a survival outcome.
+
 - `fit_selectcox()` no longer needs pec (and its rms, riskRegression,
   timereg stack). The fast backward elimination of
   [`rms::fastbw()`](https://rdrr.io/pkg/rms/man/fastbw.html) is
@@ -39,6 +56,7 @@
   `coxph` (or a Kaplan-Meier `survfit` when no term is kept); the engine
   attribute is `"survival"`. pec moves to Suggests (validation test
   only).
+
 - `fit_aalen()` no longer needs timereg. The least-squares Aalen
   estimator is computed directly (risk-set X’X by reverse cumulative
   sums, about 5 times faster on rotterdam). Tied event times are handled
@@ -49,6 +67,7 @@
   [`survival::aareg()`](https://rdrr.io/pkg/survival/man/aareg.html) on
   tied data (1e-14). The unused `n.sim` and `resample.iid` arguments are
   removed. timereg moves to Suggests (validation test only).
+
 - `fit_flexsurvreg()` no longer needs flexsurv (and its tidyverse and
   rstpm2 stack). Weibull, exponential, log-normal and log-logistic
   models are fitted with
@@ -63,6 +82,7 @@
   higher than flexsurv’s default fit, and the Gompertz also fits where
   flexsurv’s default start fails (pbc). flexsurv moves to Suggests
   (validation test only).
+
 - `fit_aftgee()` no longer needs aftgee. The induced-smoothing Gehan
   start (solved by Newton’s method) and the least-squares Buckley-James
   iteration of

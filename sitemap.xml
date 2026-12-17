@@ -9,6 +9,7 @@
 <url><loc>https://elbadisyimad.com/survalis/index.html</loc></url>
 <url><loc>https://elbadisyimad.com/survalis/news/index.html</loc></url>
 <url><loc>https://elbadisyimad.com/survalis/reference/compare.html</loc></url>
+<url><loc>https://elbadisyimad.com/survalis/reference/conformal.html</loc></url>
 <url><loc>https://elbadisyimad.com/survalis/reference/dot-as_survalis_fit.html</loc></url>
 <url><loc>https://elbadisyimad.com/survalis/reference/dot-evaluate_splits.html</loc></url>
 <url><loc>https://elbadisyimad.com/survalis/reference/dot-finalize_survmat.html</loc></url>
@@ -33,6 +34,7 @@
 <url><loc>https://elbadisyimad.com/survalis/reference/plot.survalis_compare.html</loc></url>
 <url><loc>https://elbadisyimad.com/survalis/reference/plot.survalis_eval.html</loc></url>
 <url><loc>https://elbadisyimad.com/survalis/reference/plot.survalis_interpret.html</loc></url>
+<url><loc>https://elbadisyimad.com/survalis/reference/predict.survalis_conformal.html</loc></url>
 <url><loc>https://elbadisyimad.com/survalis/reference/predict.survalis_fit.html</loc></url>
 <url><loc>https://elbadisyimad.com/survalis/reference/reexports.html</loc></url>
 <url><loc>https://elbadisyimad.com/survalis/reference/resampling.html</loc></url>
