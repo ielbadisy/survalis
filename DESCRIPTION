@@ -50,6 +50,7 @@ Imports:
     BART,
     glmnet,
     partykit,
+    coin,
     gower,
     basetable (>= 1.4.5),
     glue,
