@@ -11,7 +11,8 @@
   2.4.x for a given seed.
 * `fit_cforest()` now uses `partykit::cforest()` instead of `party::cforest()` (same arguments,
   same conditional inference forest; party is no longer imported). Rows a split cannot route go
-  to the larger child, so predictions are deterministic.
+  to the larger child, so predictions are deterministic. coin is now imported: partykit needs it to
+  split on a survival outcome.
 * `fit_selectcox()` no longer needs pec (and its rms, riskRegression, timereg stack). The fast
   backward elimination of `rms::fastbw()` is reimplemented on a `survival::coxph()` fit and the
   selected model is refitted with `coxph(ties = "efron")`. It reproduces `pec::selectCox()`: same
