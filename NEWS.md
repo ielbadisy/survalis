@@ -1,5 +1,14 @@
 # survalis 2.5.0
 
+* New verb `conformal()`: conformal prediction for survival times on top of any learner, with a
+  `predict()` method. Three methods: `"csd"` (Qi, Yu and Greiner 2024) recalibrates the whole predicted
+  survival curve, with censored subjects handled by Kaplan-Meier sampling, computed exactly rather than
+  by Monte Carlo; `"cdr"` (Candes, Lei and Ren 2023) gives a lower predictive bound under Type I
+  censoring (`ctime`), with a data-chosen threshold `c0` and optional covariate-dependent censoring
+  weights; `"bootstrap"` (Qin, Piao, Ning and Shen 2025) gives a two-sided interval under general right
+  censoring, with Kaplan-Meier or Cox censoring weights. Tests check coverage against simulated true
+  event times.
+
 * Removed learners: `rsf` (`fit_rsf()`, `predict_rsf()`, `tune_rsf()`, randomForestSRC) and
   `blackboost` (`fit_blackboost()`, `predict_blackboost()`, `tune_blackboost()`, mboost). Use
   `ranger` or `orsf` for random survival forests and `fastgbm` or `xgboost` for gradient
@@ -11,7 +20,8 @@
   2.4.x for a given seed.
 * `fit_cforest()` now uses `partykit::cforest()` instead of `party::cforest()` (same arguments,
   same conditional inference forest; party is no longer imported). Rows a split cannot route go
-  to the larger child, so predictions are deterministic.
+  to the larger child, so predictions are deterministic. coin is now imported: partykit needs it to
+  split on a survival outcome.
 * `fit_selectcox()` no longer needs pec (and its rms, riskRegression, timereg stack). The fast
   backward elimination of `rms::fastbw()` is reimplemented on a `survival::coxph()` fit and the
   selected model is refitted with `coxph(ties = "efron")`. It reproduces `pec::selectCox()`: same

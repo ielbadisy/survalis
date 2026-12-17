@@ -50,6 +50,7 @@ survival::Surv
 
 #' @importFrom survival Surv survfit coxph aareg concordance
 #' @importFrom partykit cforest
+#' @importFrom coin logrank_trafo
 #' @importFrom BART surv.bart
 #' @importFrom xgboost xgb.train xgb.cv xgb.DMatrix
 #' @importFrom CoxBoost CoxBoost cv.CoxBoost

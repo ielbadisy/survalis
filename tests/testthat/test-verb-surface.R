@@ -9,10 +9,10 @@ expo <- list(
   }
 )
 
-test_that("the exported surface is the seven verbs plus helpers, dwscore and kmplot", {
+test_that("the exported surface is the eight verbs plus helpers, dwscore and kmplot", {
   ex <- sort(getNamespaceExports("survalis"))
   expect_setequal(ex, c(
-    "fit", "evaluate", "compare", "tune", "interpret", "estimate",
+    "fit", "evaluate", "compare", "tune", "interpret", "estimate", "conformal",
     "cv", "holdout", "groupcv", "bootstrap",
     "listlearners", "listmetrics", "listmethods",
     "dwscore", "kmplot", "Surv"
