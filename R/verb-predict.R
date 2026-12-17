@@ -30,9 +30,9 @@
 #'   vector for `"rmst"`, `"median"` and scalar-`probs` `"quantile"`; an
 #'   `n x length(probs)` matrix for vector `probs`.
 #'
-#' @examplesIf requireNamespace("ranger", quietly = TRUE)
-#' m <- fit(Surv(time, status) ~ age + karno, veteran, "ranger",
-#'          spec = list(num.trees = 100))
+#' @examples
+#' m <- fit(Surv(time, status) ~ age + karno, veteran, "fastgbm",
+#'          spec = list(ntrees = 100))
 #' predict(m, veteran[1:5, ], times = c(90, 180, 365))
 #' predict(m, veteran[1:5, ], times = c(90, 180, 365), type = "risk")
 #' predict(m, veteran[1:5, ], type = "rmst", tau = 365)
