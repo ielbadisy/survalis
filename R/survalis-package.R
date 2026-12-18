@@ -104,5 +104,7 @@ utils::globalVariables(c(
   # new: compute_survcluster/plot_survcluster
   "survival","subject","cluster",
   # new in 1.3.0: verb result plot methods
-  "model","arm"
+  "model","arm",
+  # new in 2.5.0: plot.survalis_conformal
+  "curve","rho","obs","up","ev"
 ))

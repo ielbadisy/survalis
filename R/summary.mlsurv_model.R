@@ -11,7 +11,7 @@
 #'
 #' @return Invisibly returns a list of class `"summary.mlsurv_model"` containing:
 #' \describe{
-#'   \item{learner}{Character id of the learner (e.g., `"ranger"`, `"coxph"`).}
+#'   \item{learner}{Character id of the learner (e.g., `"fastgbm"`, `"coxph"`).}
 #'   \item{engine}{Underlying package/engine used to fit the model.}
 #'   \item{formula}{The original survival formula.}
 #'   \item{data_summary}{List with \code{observations}, \code{predictors},

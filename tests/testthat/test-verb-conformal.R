@@ -66,3 +66,15 @@ test_that("conformal() input errors and print", {
   expect_error(conformal(FO, SM, "coxph", alpha = 1), "alpha")
   expect_output(print(conformal(FO, SM, "coxph", "cdr", ctime = "C", c0 = 100, seed = 1)), "c0 = 100")
 })
+
+test_that("plot() draws every conformal method", {
+  te <- TE[1:300, ]
+  cs <- conformal(FO, SM, "coxph", "csd", seed = 1)
+  expect_s3_class(plot(cs, te), "ggplot")
+  expect_s3_class(plot(cs, te, type = "calibration"), "ggplot")
+  expect_error(plot(cs, te[, c("x1", "x2")], type = "calibration"), "outcome")
+  bt <- plot(conformal(FO, SM, "coxph", "bootstrap", seed = 1), te)
+  expect_match(bt$labels$subtitle, "IPCW")
+  cd <- conformal(FO, SM, "coxph", "cdr", ctime = "C", c0 = 100, seed = 1)
+  expect_s3_class(plot(cd, te[, c("x1", "x2")]), "ggplot")
+})
