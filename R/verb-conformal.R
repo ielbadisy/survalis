@@ -2,7 +2,8 @@
 #'
 #' Wraps any survalis learner in a conformal calibration step, giving predictions with a
 #' distribution-free coverage guarantee: the guarantee holds whether or not the learner is
-#' correctly specified. Three methods are available.
+#' correctly specified. Four methods are available: three give predictive bounds or curves, and
+#' `"venn"` gives a calibrated probability \eqn{S(\tau \mid x)}.
 #'
 #' \describe{
 #'   \item{`"csd"`}{Conformalized survival distributions (Qi, Yu and Greiner, 2024). The data are
@@ -44,26 +45,51 @@
 #'     flexible learner (forest, boosting, neural network) the scores are computed on rows the
 #'     bootstrap fit has seen, and the intervals can undercover; for such learners use `"csd"`, or
 #'     `"cdr"` when censoring times are known for every subject.}
+#'   \item{`"venn"`}{Censoring-aware inductive Venn-Abers calibration (Vovk and Petej, 2014) of the
+#'     survival probability at the horizon `tau`. The learner is fitted on the training set and its
+#'     score is \eqn{s(x) = \hat S(\tau \mid x)}; the label is \eqn{Z = 1\{T > \tau\}}. For a new
+#'     subject, \eqn{(s(x), y)} is added to the calibration scores for \eqn{y = 0} and \eqn{y = 1}
+#'     (after any equal score), a weighted increasing isotonic regression of \eqn{Z} on \eqn{s} is
+#'     fitted, and its value at the added point gives \eqn{p_0} and \eqn{p_1}. The merged
+#'     probability is \eqn{p = p_1 / (1 - p_0 + p_1)}, which lies in \eqn{[p_0, p_1]}. With `ctime`
+#'     (Type I censoring, as in `"cdr"`) the calibration set is the units with \eqn{C \ge \tau}, where
+#'     \eqn{Z} is always observed, as in the covariate-shift view of Candes, Lei and Ren (2023). With
+#'     `cens = "marginal"` the weights are 1, and when censoring is independent of \eqn{(T, X)} the
+#'     pair \eqn{(p_0, p_1)} is exactly calibrated in finite samples (Vovk and Petej, 2014, Theorem
+#'     1, applied to the \eqn{C \ge \tau} subsample). With `cens = "covariates"` each unit, and the
+#'     new subject, is weighted by \eqn{1 / P(C \ge \tau \mid X)}, a logistic regression on the
+#'     model covariates fitted on the calibration set. Without `ctime` (general right censoring) the
+#'     calibration set is the units whose \eqn{Z} is observed (an event at or before \eqn{\tau}, or a
+#'     follow-up past \eqn{\tau}), weighted by \eqn{1 / \hat G(\min(Y, \tau)- \mid X)}, and the new
+#'     subject by \eqn{1 / \hat G(\tau \mid x)}; \eqn{\hat G} is a Kaplan-Meier estimate
+#'     (`cens = "marginal"`) or a Cox model on the model covariates (`cens = "covariates"`), fitted on
+#'     the training set. This variant is calibrated only asymptotically. Scores are clipped to
+#'     \eqn{[10^{-4}, 1 - 10^{-4}]}. `alpha` is not used.}
 #' }
 #'
 #' @param formula A survival formula, `Surv(time, status) ~ predictors`.
 #' @param data A data frame. Rows with a missing value in a model variable (or in `ctime`) are
 #'   dropped with a warning.
 #' @param model A learner id (`listlearners()$learner`) or a custom learner (see [fit()]).
-#' @param method One of `"csd"` (default), `"cdr"`, `"bootstrap"`.
+#' @param method One of `"csd"` (default), `"cdr"`, `"bootstrap"`, `"venn"`.
 #' @param alpha Miscoverage level for `"cdr"` and `"bootstrap"` (default `0.1`).
 #' @param spec Engine arguments for the learner (named list).
 #' @param times Grid on which the learner's survival curves are computed and inverted. The default
 #'   is up to 200 quantiles of the observed times, from the smallest to the largest.
-#' @param prop Fraction of rows used to fit the learner in the split methods `"csd"` and `"cdr"`;
+#' @param prop Fraction of rows used to fit the learner in the split methods `"csd"`, `"cdr"` and
+#'   `"venn"`;
 #'   the rest is the calibration set (default `0.5`).
-#' @param ctime For `"cdr"`: name of the column of censoring times, known for every row.
+#' @param ctime For `"cdr"` (required) and `"venn"` (optional): name of the column of censoring
+#'   times, known for every row.
 #' @param c0 For `"cdr"`: the threshold \eqn{c_0}. `NULL` (default) chooses it on the training set.
-#' @param cens How the censoring distribution depends on covariates, for `"cdr"` and `"bootstrap"`:
+#' @param cens How the censoring distribution depends on covariates, for `"cdr"`, `"bootstrap"` and
+#'   `"venn"`:
 #'   `"marginal"` (default) or `"covariates"`.
 #' @param levels For `"csd"`: survival levels \eqn{\rho} at which the curves are calibrated
 #'   (default `seq(0.05, 0.95, 0.05)`).
 #' @param seed Optional RNG seed for the split and the bootstrap resample.
+#' @param tau For `"venn"` (required): the horizon \eqn{\tau} of the calibrated probability
+#'   \eqn{S(\tau \mid x)}.
 #'
 #' @return A `survalis_conformal` object; use [predict.survalis_conformal()] on new data.
 #'
@@ -78,6 +104,9 @@
 #' Qin, J., Piao, J., Ning, J. and Shen, Y. (2025). Conformal predictive intervals in survival
 #' analysis: a resampling approach. *Biometrics*, 81(2), ujaf063. \doi{10.1093/biomtc/ujaf063}
 #'
+#' Vovk, V. and Petej, I. (2014). Venn-Abers predictors. *Proceedings of the 30th Conference on
+#' Uncertainty in Artificial Intelligence (UAI 2014)*, 829-838. \doi{10.48550/arXiv.1211.0025}
+#'
 #' @seealso [predict.survalis_conformal()], [fit()]
 #'
 #' @examples
@@ -87,17 +116,24 @@
 #' bt <- conformal(Surv(time, status) ~ age + karno, tr, "densemlp", method = "bootstrap",
 #'                 alpha = 0.2, seed = 1)
 #' head(predict(bt, te))
+#' va <- conformal(Surv(time, status) ~ age + karno, tr, "fastgbm", method = "venn", tau = 90,
+#'                 seed = 1)
+#' head(predict(va, te))
 #' @export
-conformal <- function(formula, data, model, method = c("csd", "cdr", "bootstrap"), alpha = 0.1,
-                      spec = list(), times = NULL, prop = 0.5, ctime = NULL, c0 = NULL,
+conformal <- function(formula, data, model, method = c("csd", "cdr", "bootstrap", "venn"),
+                      alpha = 0.1, spec = list(), times = NULL, prop = 0.5, ctime = NULL, c0 = NULL,
                       cens = c("marginal", "covariates"), levels = seq(0.05, 0.95, 0.05),
-                      seed = NULL) {
+                      seed = NULL, tau = NULL) {
   method <- match.arg(method); cens <- match.arg(cens)
   if (!is.finite(alpha) || alpha <= 0 || alpha >= 1) stop("`alpha` must be in (0, 1).", call. = FALSE)
   if (method == "cdr" && (is.null(ctime) || !ctime %in% names(data))) {
     stop("method = \"cdr\" needs `ctime`: the column of censoring times known for every row ",
          "(Type I censoring).", call. = FALSE)
   }
+  if (method == "venn" && (is.null(tau) || !is.finite(tau) || tau <= 0)) {
+    stop("method = \"venn\" needs `tau`: the horizon of S(tau | x), a positive number.", call. = FALSE)
+  }
+  if (!is.null(ctime) && !ctime %in% names(data)) stop("`ctime` is not a column of `data`.", call. = FALSE)
   data <- .complete_cases_df(data, c(all.vars(formula), ctime), warn = TRUE)
   if (!is.null(seed)) set.seed(as.integer(seed))
   parsed <- .parse_surv_formula(formula, data)
@@ -106,7 +142,9 @@ conformal <- function(formula, data, model, method = c("csd", "cdr", "bootstrap"
   out <- switch(method,
     csd = .conformal_csd(formula, data, model, spec, y, d, grid, prop, levels),
     cdr = .conformal_cdr(formula, data, model, spec, y, data[[ctime]], grid, prop, alpha, c0, cens),
-    bootstrap = .conformal_boot(formula, data, model, spec, y, d, grid, alpha, cens))
+    bootstrap = .conformal_boot(formula, data, model, spec, y, d, grid, alpha, cens),
+    venn = .conformal_venn(formula, data, model, spec, y, d, if (!is.null(ctime)) data[[ctime]], prop,
+                           tau, cens))
   structure(c(out, list(method = method, alpha = alpha, grid = grid, n = nrow(data))),
             class = "survalis_conformal")
 }
@@ -119,10 +157,13 @@ conformal <- function(formula, data, model, method = c("csd", "cdr", "bootstrap"
 #'   grid of [predict.survalis_fit()].
 #' @param ... Unused.
 #' @return For `"csd"`, a `survmat` of calibrated survival probabilities. For `"cdr"`, a data frame
-#'   with column `lower`. For `"bootstrap"`, a data frame with columns `lower` and `upper`.
+#'   with column `lower`. For `"bootstrap"`, a data frame with columns `lower` and `upper`. For
+#'   `"venn"`, a data frame with the Venn-Abers pair `p0`, `p1` and the merged probability `p` of
+#'   \eqn{T > \tau}, one row per subject.
 #' @method predict survalis_conformal
 #' @export
 predict.survalis_conformal <- function(object, newdata, times = NULL, ...) {
+  if (object$method == "venn") return(.venn_predict(object, newdata))
   S <- as.matrix(predict(object$fit, newdata, times = object$grid))
   switch(object$method,
     cdr = data.frame(lower = .cdr_lpb(object, S, newdata)),
@@ -141,10 +182,12 @@ predict.survalis_conformal <- function(object, newdata, times = NULL, ...) {
 print.survalis_conformal <- function(x, ...) {
   lab <- c(csd = "conformalized survival distribution (Qi et al. 2024)",
            cdr = "lower predictive bound under Type I censoring (Candes et al. 2023)",
-           bootstrap = "bootstrap two-sided predictive interval (Qin et al. 2025)")
+           bootstrap = "bootstrap two-sided predictive interval (Qin et al. 2025)",
+           venn = "Venn-Abers calibration of S(tau | x) (Vovk and Petej 2014)")
   cat("<survalis_conformal>", lab[[x$method]], "\n")
   cat(sprintf("  model = %s, n = %d", x$fit$model_id, x$n))
-  if (x$method != "csd") cat(sprintf(", coverage target = %g%%", 100 * (1 - x$alpha)))
+  if (x$method == "venn") cat(sprintf(", tau = %g, calibration n = %d", x$tau, length(x$z)))
+  if (!x$method %in% c("csd", "venn")) cat(sprintf(", coverage target = %g%%", 100 * (1 - x$alpha)))
   if (x$method == "cdr") cat(sprintf(", c0 = %g", x$c0))
   cat("\n")
   invisible(x)
@@ -299,17 +342,90 @@ print.survalis_conformal <- function(x, ...) {
 }
 
 # censoring survival G(Y_i- | X_i): Kaplan-Meier, or a Cox model on the model covariates
-.cens_surv <- function(formula, data, y, d, cens) {
-  if (cens == "marginal") {
-    km <- survival::survfit(survival::Surv(y, 1 - d) ~ 1)
-    return(stats::stepfun(km$time, c(1, km$surv), right = TRUE)(y))
-  }
+.cens_surv <- function(formula, data, y, d, cens) .cens_eval(.cens_fit(formula, data, y, d, cens), data, y)
+
+.cens_fit <- function(formula, data, y, d, cens) {
+  if (cens == "marginal") return(survival::survfit(survival::Surv(y, 1 - d) ~ 1))
   rhs <- stats::formula(stats::delete.response(stats::terms(formula, data = data)))
   cf <- survival::coxph(stats::update(rhs, survival::Surv(.y, .c) ~ .),
                         data = cbind(data, .y = y, .c = 1 - d), model = TRUE)
-  H <- survival::basehaz(cf, centered = FALSE)
-  Hleft <- stats::stepfun(H$time, c(0, H$hazard), right = TRUE)
-  exp(-Hleft(y) * exp(stats::predict(cf, type = "lp", reference = "zero")))
+  list(cox = cf, H = survival::basehaz(cf, centered = FALSE))
+}
+
+# G(t- | x), or G(t | x) with left = FALSE, from a .cens_fit() model
+.cens_eval <- function(cm, nd, t, left = TRUE) {
+  if (inherits(cm, "survfit")) return(stats::stepfun(cm$time, c(1, cm$surv), right = left)(t))
+  H <- stats::stepfun(cm$H$time, c(0, cm$H$hazard), right = left)(t)
+  exp(-H * exp(stats::predict(cm$cox, nd, type = "lp", reference = "zero")))
+}
+
+# ---- venn: censoring-aware inductive Venn-Abers (Vovk and Petej 2014) ------------------------
+
+.conformal_venn <- function(formula, data, model, spec, y, d, C, prop, tau, cens) {
+  s <- .split_idx(nrow(data), prop)
+  tr <- data[s$tr, , drop = FALSE]; ca <- data[s$ca, , drop = FALSE]
+  f <- fit(formula, tr, model, spec)
+  yc <- y[s$ca]; dc <- d[s$ca]; wm <- cm <- NULL
+  if (!is.null(C)) {
+    keep <- C[s$ca] >= tau
+    if (cens == "covariates") wm <- .cens_glm(formula, ca, keep)
+    w <- if (is.null(wm)) rep(1, sum(keep)) else
+      1 / stats::predict(wm, ca[keep, , drop = FALSE], type = "response")
+  } else {
+    # Z observed: an event by tau, or follow-up reaching tau (censored at tau means T > tau)
+    keep <- dc == 1 | yc >= tau
+    cm <- .cens_fit(formula, tr, y[s$tr], d[s$tr], cens)
+    w <- 1 / .cens_eval(cm, ca[keep, , drop = FALSE], pmin(yc[keep], tau))
+  }
+  z <- as.numeric(yc > tau | (yc == tau & dc == 0))[keep]
+  list(fit = f, tau = tau, s = .venn_score(f, ca[keep, , drop = FALSE], tau), z = z, w = w,
+       wmod = wm, cmod = cm)
+}
+
+.venn_score <- function(f, nd, tau) {
+  pmin(pmax(as.numeric(as.matrix(predict(f, nd, times = tau))), 1e-4), 1 - 1e-4)
+}
+
+.venn_predict <- function(o, newdata) {
+  n <- nrow(newdata)
+  wt <- if (!is.null(o$wmod)) 1 / stats::predict(o$wmod, newdata, type = "response") else
+    if (!is.null(o$cmod)) 1 / .cens_eval(o$cmod, newdata, rep(o$tau, n), left = FALSE) else rep(1, n)
+  P <- .ivap(o$s, o$z, o$w, .venn_score(o$fit, newdata, o$tau), wt)
+  data.frame(p0 = P[, 1], p1 = P[, 2], p = P[, 2] / (1 - P[, 1] + P[, 2]))
+}
+
+# For each test score st (weight wt) and y = 0, 1: the weighted increasing isotonic fit of z on s with
+# (st, y) added after equal scores, read at the added point. The PAVA blocks of every prefix and
+# suffix of the sorted calibration set are built once; the isotonic fit restricted to either side is
+# a coarsening of that side's own fit, so the added point only pools whole blocks to its left
+# (last block of the prefix) or right (first block of the suffix) until no pair is violated
+.ivap <- function(s, z, w, st, wt) {
+  o <- order(s); n <- length(z); k <- findInterval(st, s[o])
+  cz <- c(0, cumsum(z[o] * w[o])); cw <- c(0, cumsum(w[o]))
+  bm <- function(i, j) (cz[j + 1L] - cz[i]) / (cw[j + 1L] - cw[i])
+  ls <- re <- seq_len(n)  # start of the last block of z[1..i], end of the first block of z[i..n]
+  for (i in seq_len(n)) {
+    a <- i; while (a > 1L && bm(ls[a - 1L], a - 1L) > bm(a, i)) a <- ls[a - 1L]; ls[i] <- a
+  }
+  for (i in rev(seq_len(n))) {
+    e <- i; while (e < n && bm(i, e) > bm(e + 1L, re[e + 1L])) e <- re[e + 1L]; re[i] <- e
+  }
+  at <- function(k, y, wt) {
+    a <- k + 1L; b <- k; S <- y * wt; W <- wt
+    repeat {
+      l <- ls[pmax(a - 1L, 1L)]; r <- re[pmin(b + 1L, n)]
+      ml <- a > 1L & bm(l, a - 1L) > S / W
+      mr <- !ml & b < n & bm(b + 1L, r) < S / W
+      if (!any(ml | mr)) return(S / W)
+      i <- which(ml); S[i] <- S[i] + cz[a[i]] - cz[l[i]]; W[i] <- W[i] + cw[a[i]] - cw[l[i]]; a[i] <- l[i]
+      j <- which(mr); S[j] <- S[j] + cz[r[j] + 1L] - cz[b[j] + 1L]
+      W[j] <- W[j] + cw[r[j] + 1L] - cw[b[j] + 1L]; b[j] <- r[j]
+    }
+  }
+  # unweighted test point: the fit depends only on the slot, so each slot is computed once
+  one <- all(wt == wt[1L]); u <- if (one) unique(k) else k
+  fy <- function(y) { v <- at(u, y, if (one) rep(wt[1L], length(u)) else wt); if (one) v[match(k, u)] else v }
+  pmin(pmax(cbind(fy(0), fy(1)), 0), 1)  # cumulative sums can overshoot by ~1e-14
 }
 
 #' Plot a conformal survival model
@@ -351,6 +467,7 @@ print.survalis_conformal <- function(x, ...) {
 plot.survalis_conformal <- function(x, newdata, type = c("curves", "calibration"), ids = NULL,
                                     times = NULL, title, ...) {
   type <- match.arg(type)
+  if (x$method == "venn") stop("plot() is not available for method = \"venn\"; use predict().", call. = FALSE)
   f <- x$fit
   obs <- all(c(f$time, f$status) %in% names(newdata))
   if (obs) {
