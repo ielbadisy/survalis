@@ -69,7 +69,9 @@ predicted survival curves are cut at the survival levels \code{levels} (the perc
 \eqn{s_j(\rho) = \hat q(\rho \mid x_j) - t_j}. A censored subject's time is drawn from the
 Kaplan-Meier "best guess" \eqn{S_{KM}(t \mid t > c_j)}. The percentile times are then shifted
 to \eqn{\hat q(\rho \mid x) - \mathrm{Quantile}[\rho; s(\rho)]} and the curve is rebuilt from
-the shifted points. The result is a calibrated survival curve for each new subject. The
+the shifted points, starting at \eqn{S(0) = 1}. A shifted time at or below 0 is dropped
+rather than set to 0, so the curve puts no mass at time 0; this departs from the paper only
+at the top levels of short predicted survival. The result is a calibrated survival curve for each new subject. The
 scores' quantile is computed under the exact distribution of the Kaplan-Meier sampling (the
 limit of the paper's Algorithm 1 as its repeat parameter grows), so there is no Monte Carlo
 error. \code{alpha} is not used.}
@@ -94,7 +96,11 @@ under general right censoring. The learner is refitted on one bootstrap resample
 \eqn{[\hat S^{-1}(r \mid x), \hat S^{-1}(l \mid x)]} under the learner fitted on all the data.
 \eqn{\hat G} is a Kaplan-Meier estimate (\code{cens = "marginal"}) or a Cox model on the model
 covariates (\code{cens = "covariates"}). The upper bound is \code{Inf} when the predicted curve does not
-fall to \eqn{l} within the observed follow-up.}
+fall to \eqn{l} within the observed follow-up. The method was built for Cox-type working
+models (\code{"coxph"}, parametric learners), where its coverage is close to nominal. With a
+flexible learner (forest, boosting, neural network) the scores are computed on rows the
+bootstrap fit has seen, and the intervals can undercover; for such learners use \code{"csd"}, or
+\code{"cdr"} when censoring times are known for every subject.}
 }
 }
 \examples{
