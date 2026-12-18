@@ -41,16 +41,16 @@ risk-threshold decision rule over a stated range of thresholds.
 library(survalis)
 f <- Surv(time, status) ~ age + karno + celltype
 
-m   <- fit(f, veteran, model = "ranger", spec = list(num.trees = 500))
+m   <- fit(f, veteran, model = "fastgbm", spec = list(ntrees = 500))
 predict(m, veteran[1:5, ], times = c(90, 180, 365))          # survival matrix
 evaluate(m, times = c(90, 180, 365), resampling = cv(5))     # resampled metrics
 
-cmp <- compare(f, veteran, models = c("coxph", "ranger", "densemlp"),
+cmp <- compare(f, veteran, models = c("coxph", "fastgbm", "densemlp"),
                times = c(90, 180, 365))
 plot(cmp)
 
 plot(interpret(m, "shap", newdata = veteran[1, ], times = 180))
-estimate(f, veteran, model = "ranger", treatment = "trt", tau = 365)
+estimate(f, veteran, model = "fastgbm", treatment = "trt", tau = 365)
 ```
 
 `fit()`, `predict()`, `evaluate()`, `tune()`, `compare()`, `interpret()` and
@@ -167,7 +167,7 @@ are paired; `tune = TRUE` tunes each tunable learner first.
 cmp <- compare(
   Surv(time, status) ~ age + karno + celltype,
   data = veteran,
-  models = c("coxph", "rpart", "ranger"),
+  models = c("coxph", "fastgbm", "densemlp"),
   times = c(80, 160),
   resampling = cv(3, seed = 1)
   )
