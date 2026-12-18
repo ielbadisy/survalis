@@ -8,7 +8,7 @@ conformal(
   formula,
   data,
   model,
-  method = c("csd", "cdr", "bootstrap"),
+  method = c("csd", "cdr", "bootstrap", "venn"),
   alpha = 0.1,
   spec = list(),
   times = NULL,
@@ -17,7 +17,8 @@ conformal(
   c0 = NULL,
   cens = c("marginal", "covariates"),
   levels = seq(0.05, 0.95, 0.05),
-  seed = NULL
+  seed = NULL,
+  tau = NULL
 )
 }
 \arguments{
@@ -28,7 +29,7 @@ dropped with a warning.}
 
 \item{model}{A learner id (\code{listlearners()$learner}) or a custom learner (see \code{\link[=fit]{fit()}}).}
 
-\item{method}{One of \code{"csd"} (default), \code{"cdr"}, \code{"bootstrap"}.}
+\item{method}{One of \code{"csd"} (default), \code{"cdr"}, \code{"bootstrap"}, \code{"venn"}.}
 
 \item{alpha}{Miscoverage level for \code{"cdr"} and \code{"bootstrap"} (default \code{0.1}).}
 
@@ -37,20 +38,26 @@ dropped with a warning.}
 \item{times}{Grid on which the learner's survival curves are computed and inverted. The default
 is up to 200 quantiles of the observed times, from the smallest to the largest.}
 
-\item{prop}{Fraction of rows used to fit the learner in the split methods \code{"csd"} and \code{"cdr"};
+\item{prop}{Fraction of rows used to fit the learner in the split methods \code{"csd"}, \code{"cdr"} and
+\code{"venn"};
 the rest is the calibration set (default \code{0.5}).}
 
-\item{ctime}{For \code{"cdr"}: name of the column of censoring times, known for every row.}
+\item{ctime}{For \code{"cdr"} (required) and \code{"venn"} (optional): name of the column of censoring
+times, known for every row.}
 
 \item{c0}{For \code{"cdr"}: the threshold \eqn{c_0}. \code{NULL} (default) chooses it on the training set.}
 
-\item{cens}{How the censoring distribution depends on covariates, for \code{"cdr"} and \code{"bootstrap"}:
+\item{cens}{How the censoring distribution depends on covariates, for \code{"cdr"}, \code{"bootstrap"} and
+\code{"venn"}:
 \code{"marginal"} (default) or \code{"covariates"}.}
 
 \item{levels}{For \code{"csd"}: survival levels \eqn{\rho} at which the curves are calibrated
 (default \code{seq(0.05, 0.95, 0.05)}).}
 
 \item{seed}{Optional RNG seed for the split and the bootstrap resample.}
+
+\item{tau}{For \code{"venn"} (required): the horizon \eqn{\tau} of the calibrated probability
+\eqn{S(\tau \mid x)}.}
 }
 \value{
 A \code{survalis_conformal} object; use \code{\link[=predict.survalis_conformal]{predict.survalis_conformal()}} on new data.
@@ -58,7 +65,8 @@ A \code{survalis_conformal} object; use \code{\link[=predict.survalis_conformal]
 \description{
 Wraps any survalis learner in a conformal calibration step, giving predictions with a
 distribution-free coverage guarantee: the guarantee holds whether or not the learner is
-correctly specified. Three methods are available.
+correctly specified. Four methods are available: three give predictive bounds or curves, and
+\code{"venn"} gives a calibrated probability \eqn{S(\tau \mid x)}.
 }
 \details{
 \describe{
@@ -101,6 +109,26 @@ models (\code{"coxph"}, parametric learners), where its coverage is close to nom
 flexible learner (forest, boosting, neural network) the scores are computed on rows the
 bootstrap fit has seen, and the intervals can undercover; for such learners use \code{"csd"}, or
 \code{"cdr"} when censoring times are known for every subject.}
+\item{\code{"venn"}}{Censoring-aware inductive Venn-Abers calibration (Vovk and Petej, 2014) of the
+survival probability at the horizon \code{tau}. The learner is fitted on the training set and its
+score is \eqn{s(x) = \hat S(\tau \mid x)}; the label is \eqn{Z = 1\{T > \tau\}}. For a new
+subject, \eqn{(s(x), y)} is added to the calibration scores for \eqn{y = 0} and \eqn{y = 1}
+(after any equal score), a weighted increasing isotonic regression of \eqn{Z} on \eqn{s} is
+fitted, and its value at the added point gives \eqn{p_0} and \eqn{p_1}. The merged
+probability is \eqn{p = p_1 / (1 - p_0 + p_1)}, which lies in \eqn{[p_0, p_1]}. With \code{ctime}
+(Type I censoring, as in \code{"cdr"}) the calibration set is the units with \eqn{C \ge \tau}, where
+\eqn{Z} is always observed, as in the covariate-shift view of Candes, Lei and Ren (2023). With
+\code{cens = "marginal"} the weights are 1, and when censoring is independent of \eqn{(T, X)} the
+pair \eqn{(p_0, p_1)} is exactly calibrated in finite samples (Vovk and Petej, 2014, Theorem
+1, applied to the \eqn{C \ge \tau} subsample). With \code{cens = "covariates"} each unit, and the
+new subject, is weighted by \eqn{1 / P(C \ge \tau \mid X)}, a logistic regression on the
+model covariates fitted on the calibration set. Without \code{ctime} (general right censoring) the
+calibration set is the units whose \eqn{Z} is observed (an event at or before \eqn{\tau}, or a
+follow-up past \eqn{\tau}), weighted by \eqn{1 / \hat G(\min(Y, \tau)- \mid X)}, and the new
+subject by \eqn{1 / \hat G(\tau \mid x)}; \eqn{\hat G} is a Kaplan-Meier estimate
+(\code{cens = "marginal"}) or a Cox model on the model covariates (\code{cens = "covariates"}), fitted on
+the training set. This variant is calibrated only asymptotically. Scores are clipped to
+\eqn{[10^{-4}, 1 - 10^{-4}]}. \code{alpha} is not used.}
 }
 }
 \examples{
@@ -110,6 +138,9 @@ predict(cs, te[1:3, ], times = c(30, 90, 180))
 bt <- conformal(Surv(time, status) ~ age + karno, tr, "densemlp", method = "bootstrap",
                 alpha = 0.2, seed = 1)
 head(predict(bt, te))
+va <- conformal(Surv(time, status) ~ age + karno, tr, "fastgbm", method = "venn", tau = 90,
+                seed = 1)
+head(predict(va, te))
 }
 \references{
 Candes, E., Lei, L. and Ren, Z. (2023). Conformalized survival analysis. \emph{Journal of the Royal
@@ -121,6 +152,9 @@ Machine Learning}, PMLR 235. \doi{10.48550/arXiv.2405.07374}
 
 Qin, J., Piao, J., Ning, J. and Shen, Y. (2025). Conformal predictive intervals in survival
 analysis: a resampling approach. \emph{Biometrics}, 81(2), ujaf063. \doi{10.1093/biomtc/ujaf063}
+
+Vovk, V. and Petej, I. (2014). Venn-Abers predictors. \emph{Proceedings of the 30th Conference on
+Uncertainty in Artificial Intelligence (UAI 2014)}, 829-838. \doi{10.48550/arXiv.1211.0025}
 }
 \seealso{
 \code{\link[=predict.survalis_conformal]{predict.survalis_conformal()}}, \code{\link[=fit]{fit()}}

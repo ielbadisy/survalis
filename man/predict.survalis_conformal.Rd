@@ -18,7 +18,9 @@ grid of \code{\link[=predict.survalis_fit]{predict.survalis_fit()}}.}
 }
 \value{
 For \code{"csd"}, a \code{survmat} of calibrated survival probabilities. For \code{"cdr"}, a data frame
-with column \code{lower}. For \code{"bootstrap"}, a data frame with columns \code{lower} and \code{upper}.
+with column \code{lower}. For \code{"bootstrap"}, a data frame with columns \code{lower} and \code{upper}. For
+\code{"venn"}, a data frame with the Venn-Abers pair \code{p0}, \code{p1} and the merged probability \code{p} of
+\eqn{T > \tau}, one row per subject.
 }
 \description{
 Predict from a conformal survival model
