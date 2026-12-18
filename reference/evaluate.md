@@ -152,14 +152,13 @@ on its own resample (`on_inbag`).
 ## Examples
 
 ``` r
-m <- fit(Surv(time, status) ~ age + karno + celltype, veteran, "ranger",
-         spec = list(num.trees = 100))
+m <- fit(Surv(time, status) ~ age + karno + celltype, veteran, "densemlp", seed = 1)
 evaluate(m, times = c(90, 180, 365), resampling = cv(3))
-#> <survalis_eval> model = ranger
+#> <survalis_eval> model = densemlp
 #> <survalis_resampling> 3-fold CV, strata = status
 #>   grid: 3 times in [90, 365]
-#>   cindex  0.5688  (sd 0.0751, 95% [0.4839, 0.6538], n = 3)
-#>   ibs     0.1705  (sd 0.0199, 95% [0.1480, 0.1931], n = 3)
+#>   cindex  0.6380  (sd 0.0134, 95% [0.6228, 0.6531], n = 3)
+#>   ibs     0.1807  (sd 0.0188, 95% [0.1594, 0.2020], n = 3)
 
 # train / test split
 idx <- seq_len(100)

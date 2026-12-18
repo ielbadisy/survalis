@@ -165,19 +165,19 @@ calibration and <code>metrics = "auc"</code> summarises the ROC curve.</p></div>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   grid: 2 times in [90, 180]</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   $result:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   feature feature_value id time      surv type</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1   karno      10.00000  1   90 0.2268315  ice</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2   karno      14.68421  1   90 0.2268315  ice</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3   karno      19.36842  1   90 0.2218957  ice</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4   karno      24.05263  1   90 0.2218957  ice</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5   karno      28.73684  1   90 0.2661164  ice</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1   karno      10.00000  1   90 0.2083575  ice</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2   karno      14.68421  1   90 0.2083575  ice</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3   karno      19.36842  1   90 0.2062843  ice</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4   karno      24.05263  1   90 0.2057496  ice</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5   karno      28.73684  1   90 0.2486043  ice</span>
 <span class="r-in"><span><span class="fu">interpret</span><span class="op">(</span><span class="va">m</span>, <span class="st">"varimp"</span>, times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">90</span>, <span class="fl">180</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> &lt;survalis_interpret&gt; method = varimp  |  model = ranger</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   grid: 2 times in [90, 180]</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   $result:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    feature importance importance_05 importance_95 scaled_importance</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1    karno 0.13503826    0.11045225    0.16208845         100.00000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 celltype 0.07067880    0.05811257    0.08634271          52.33983</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3      age 0.04505544    0.03934170    0.05128062          33.36494</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1    karno 0.13334040    0.10851462    0.15256069         100.00000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 celltype 0.07312756    0.05798009    0.09728563          54.84276</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3      age 0.04215700    0.03397073    0.04753894          31.61607</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu">interpret</span><span class="op">(</span><span class="va">m</span>, <span class="st">"roc"</span>, eval_time <span class="op">=</span> <span class="fl">180</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="interpret-1.png" alt="" width="700" height="433"></span>
 </code></pre></div>
