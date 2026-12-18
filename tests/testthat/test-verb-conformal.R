@@ -17,6 +17,7 @@ test_that("csd calibrates the survival curve (S(T) about uniform)", {
   expect_true(all(M >= 0 & M <= 1) && all(diff(t(M)) <= 1e-12))
   st <- survalis:::.surv_at(M, attr(P, "times"), TE$T)
   for (r in c(.25, .5, .75)) expect_lt(abs(mean(st <= r) - r), 0.05)
+  expect_true(all(as.matrix(predict(cs, TE, times = c(0, 50)))[, 1] == 1))
 })
 
 test_that("csd shift equals the Monte Carlo KM sampling of Qi et al.", {

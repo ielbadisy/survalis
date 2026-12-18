@@ -12,7 +12,9 @@
 #'     \eqn{s_j(\rho) = \hat q(\rho \mid x_j) - t_j}. A censored subject's time is drawn from the
 #'     Kaplan-Meier "best guess" \eqn{S_{KM}(t \mid t > c_j)}. The percentile times are then shifted
 #'     to \eqn{\hat q(\rho \mid x) - \mathrm{Quantile}[\rho; s(\rho)]} and the curve is rebuilt from
-#'     the shifted points. The result is a calibrated survival curve for each new subject. The
+#'     the shifted points, starting at \eqn{S(0) = 1}. A shifted time at or below 0 is dropped
+#'     rather than set to 0, so the curve puts no mass at time 0; this departs from the paper only
+#'     at the top levels of short predicted survival. The result is a calibrated survival curve for each new subject. The
 #'     scores' quantile is computed under the exact distribution of the Kaplan-Meier sampling (the
 #'     limit of the paper's Algorithm 1 as its repeat parameter grows), so there is no Monte Carlo
 #'     error. `alpha` is not used.}
@@ -37,7 +39,11 @@
 #'     \eqn{[\hat S^{-1}(r \mid x), \hat S^{-1}(l \mid x)]} under the learner fitted on all the data.
 #'     \eqn{\hat G} is a Kaplan-Meier estimate (`cens = "marginal"`) or a Cox model on the model
 #'     covariates (`cens = "covariates"`). The upper bound is `Inf` when the predicted curve does not
-#'     fall to \eqn{l} within the observed follow-up.}
+#'     fall to \eqn{l} within the observed follow-up. The method was built for Cox-type working
+#'     models (`"coxph"`, parametric learners), where its coverage is close to nominal. With a
+#'     flexible learner (forest, boosting, neural network) the scores are computed on rows the
+#'     bootstrap fit has seen, and the intervals can undercover; for such learners use `"csd"`, or
+#'     `"cdr"` when censoring times are known for every subject.}
 #' }
 #'
 #' @param formula A survival formula, `Surv(time, status) ~ predictors`.
@@ -199,11 +205,12 @@ print.survalis_conformal <- function(x, ...) {
   list(fit = f, rho = rho, eta = eta)
 }
 
-# Curve through the shifted percentile times, rearranged to be monotone, from S(0) = 1; past the
-# last point the line from (0, 1) continues, or the curve is held if some level is never reached
+# Curve through the shifted percentile times, rearranged to be monotone, from S(0) = 1. Points
+# shifted to t <= 0 are dropped so the curve starts at 1 (no mass at time 0); past the last point
+# the line from (0, 1) continues, or the curve is held if some level is never reached
 .csd_curve <- function(q, rho, times) {
-  q <- sort(pmax(q, 0)); fin <- is.finite(q); qf <- q[fin]; rf <- rho[fin]; K <- length(qf)
-  if (!K) return(rep(1, length(times)))
+  q <- sort(q); fin <- is.finite(q); ok <- fin & q > 0; qf <- q[ok]; rf <- rho[ok]; K <- length(qf)
+  if (!K) return(rep(if (any(fin)) min(rho[fin]) else 1, length(times)))
   s <- stats::approx(c(0, qf), c(1, rf), pmin(times, qf[K]), ties = min)$y
   if (all(fin) && qf[K] > 0) {
     out <- times > qf[K]
