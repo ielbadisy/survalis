@@ -14,7 +14,7 @@ side, e.g. \code{Surv(time, status) ~ age + karno}.}
 Rows with a missing value in a model variable are dropped with a warning.}
 
 \item{model}{A learner id from \code{listlearners()$learner} (for example
-\code{"coxph"}, \code{"ranger"}, \code{"densemlp"}), or a custom learner: a list with
+\code{"coxph"}, \code{"fastgbm"}, \code{"densemlp"}), or a custom learner: a list with
 \verb{fit = function(formula, data, ...)} returning any fitted object and
 \verb{predict = function(object, newdata, times)} returning an
 \verb{nrow(newdata) x length(times)} matrix of survival probabilities. An
@@ -22,7 +22,7 @@ optional \code{name} element labels it in printed output. A custom learner works
 with every verb.}
 
 \item{spec}{A named list of engine arguments forwarded to the learner's
-fitting routine (for example \code{list(num.trees = 500)} for \code{"ranger"}, or
+fitting routine (for example \code{list(ntrees = 500)} for \code{"fastgbm"}, or
 \code{list(alpha = 0.5, s = "lambda.1se")} for \code{"glmnet"}, which predicts at
 \code{lambda.min} by default).}
 
@@ -44,9 +44,8 @@ object that the other verbs (\code{\link[=predict]{predict()}}, \code{\link[=eva
 \code{\link[=estimate]{estimate()}}) consume.
 }
 \examples{
-\dontshow{if (requireNamespace("ranger", quietly = TRUE)) withAutoprint(\{ # examplesIf}
 m <- fit(Surv(time, status) ~ age + karno + celltype, veteran,
-         model = "ranger", spec = list(num.trees = 200))
+         model = "fastgbm", spec = list(ntrees = 200))
 m
 
 # A custom learner: an exponential AFT model from survival::survreg
@@ -60,7 +59,6 @@ expo <- list(
 )
 m2 <- fit(Surv(time, status) ~ age + karno, veteran, model = expo)
 predict(m2, veteran[1:3, ], times = c(90, 180))
-\dontshow{\}) # examplesIf}
 }
 \seealso{
 \code{\link[=predict.survalis_fit]{predict.survalis_fit()}}, \code{\link[=evaluate]{evaluate()}}, \code{\link[=tune]{tune()}}, \code{\link[=compare]{compare()}},

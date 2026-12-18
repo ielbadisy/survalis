@@ -103,9 +103,7 @@ for example by another package.}
 }
 }
 \examples{
-\dontshow{if (requireNamespace("ranger", quietly = TRUE)) withAutoprint(\{ # examplesIf}
-m <- fit(Surv(time, status) ~ age + karno + celltype, veteran, "ranger",
-         spec = list(num.trees = 100))
+m <- fit(Surv(time, status) ~ age + karno + celltype, veteran, "densemlp", seed = 1)
 evaluate(m, times = c(90, 180, 365), resampling = cv(3))
 
 # train / test split
@@ -116,5 +114,4 @@ evaluate(m_tr, newdata = veteran[-idx, ], times = c(90, 180))
 # predictions from anywhere
 S <- predict(m_tr, veteran[-idx, ], times = c(90, 180))
 evaluate(S, y = Surv(veteran$time[-idx], veteran$status[-idx]))
-\dontshow{\}) # examplesIf}
 }

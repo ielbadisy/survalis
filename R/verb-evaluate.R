@@ -56,9 +56,8 @@
 #'   (see [bootstrap()]); `per_split` then also has each fit's score on all rows
 #'   (`on_full`) and on its own resample (`on_inbag`).
 #'
-#' @examplesIf requireNamespace("ranger", quietly = TRUE)
-#' m <- fit(Surv(time, status) ~ age + karno + celltype, veteran, "ranger",
-#'          spec = list(num.trees = 100))
+#' @examples
+#' m <- fit(Surv(time, status) ~ age + karno + celltype, veteran, "densemlp", seed = 1)
 #' evaluate(m, times = c(90, 180, 365), resampling = cv(3))
 #'
 #' # train / test split
