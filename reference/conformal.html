@@ -201,23 +201,23 @@ analysis: a resampling approach. <em>Biometrics</em>, 81(2), ujaf063. <a href="h
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">tr</span> <span class="op">&lt;-</span> <span class="va">veteran</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">100</span>, <span class="op">]</span>; <span class="va">te</span> <span class="op">&lt;-</span> <span class="va">veteran</span><span class="op">[</span><span class="fl">101</span><span class="op">:</span><span class="fl">137</span>, <span class="op">]</span></span></span>
-<span class="r-in"><span><span class="va">cs</span> <span class="op">&lt;-</span> <span class="fu">conformal</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/survival/man/Surv.html" class="external-link">Surv</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">status</span><span class="op">)</span> <span class="op">~</span> <span class="va">age</span> <span class="op">+</span> <span class="va">karno</span>, <span class="va">tr</span>, <span class="st">"coxph"</span>, method <span class="op">=</span> <span class="st">"csd"</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">cs</span> <span class="op">&lt;-</span> <span class="fu">conformal</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/survival/man/Surv.html" class="external-link">Surv</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">status</span><span class="op">)</span> <span class="op">~</span> <span class="va">age</span> <span class="op">+</span> <span class="va">karno</span>, <span class="va">tr</span>, <span class="st">"fastgbm"</span>, method <span class="op">=</span> <span class="st">"csd"</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">cs</span>, <span class="va">te</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, <span class="op">]</span>, times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">30</span>, <span class="fl">90</span>, <span class="fl">180</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> &lt;survmat&gt; survival  |  3 obs x 3 times  [30, 180]</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>           t=30      t=90     t=180</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] 0.8939118 0.7794681 0.6738948</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] 0.8440274 0.6454154 0.5164472</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [3,] 0.8433068 0.6441749 0.5157696</span>
-<span class="r-in"><span><span class="va">bt</span> <span class="op">&lt;-</span> <span class="fu">conformal</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/survival/man/Surv.html" class="external-link">Surv</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">status</span><span class="op">)</span> <span class="op">~</span> <span class="va">age</span> <span class="op">+</span> <span class="va">karno</span>, <span class="va">tr</span>, <span class="st">"coxph"</span>, method <span class="op">=</span> <span class="st">"bootstrap"</span>,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] 0.9847521 0.9542563 0.9098841</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] 0.8095531 0.4948715 0.1931962</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [3,] 0.8492823 0.6176596 0.2983102</span>
+<span class="r-in"><span><span class="va">bt</span> <span class="op">&lt;-</span> <span class="fu">conformal</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/survival/man/Surv.html" class="external-link">Surv</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">status</span><span class="op">)</span> <span class="op">~</span> <span class="va">age</span> <span class="op">+</span> <span class="va">karno</span>, <span class="va">tr</span>, <span class="st">"densemlp"</span>, method <span class="op">=</span> <span class="st">"bootstrap"</span>,</span></span>
 <span class="r-in"><span>                alpha <span class="op">=</span> <span class="fl">0.2</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">bt</span>, <span class="va">te</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       lower     upper</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 24.870301 583.30743</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 16.859293 385.67400</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 16.853748 385.64626</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4 16.803914 385.39617</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5  9.259338 159.32848</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6  5.705384  97.89764</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       lower    upper</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 26.606434 641.3812</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 17.365787 453.1514</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3 16.122359 448.2983</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4 34.118959 819.2971</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5 12.898756 323.4828</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6  4.695113 207.8487</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

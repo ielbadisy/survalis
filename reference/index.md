@@ -30,6 +30,8 @@ dataset. Every learner, built in or your own, goes in `model`.
   : Conformal prediction for survival times
 - [`predict(`*`<survalis_conformal>`*`)`](https://elbadisyimad.com/survalis/reference/predict.survalis_conformal.md)
   : Predict from a conformal survival model
+- [`plot(`*`<survalis_conformal>`*`)`](https://elbadisyimad.com/survalis/reference/plot.survalis_conformal.md)
+  : Plot a conformal survival model
 - [`as.data.frame(`*`<survmat>`*`)`](https://elbadisyimad.com/survalis/reference/survalis-tidiers.md)
   [`as.data.frame(`*`<survalis_fit>`*`)`](https://elbadisyimad.com/survalis/reference/survalis-tidiers.md)
   [`as.data.frame(`*`<survalis_eval>`*`)`](https://elbadisyimad.com/survalis/reference/survalis-tidiers.md)

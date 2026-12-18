@@ -172,21 +172,21 @@ intervals in survival analysis: a resampling approach. *Biometrics*,
 
 ``` r
 tr <- veteran[1:100, ]; te <- veteran[101:137, ]
-cs <- conformal(Surv(time, status) ~ age + karno, tr, "coxph", method = "csd", seed = 1)
+cs <- conformal(Surv(time, status) ~ age + karno, tr, "fastgbm", method = "csd", seed = 1)
 predict(cs, te[1:3, ], times = c(30, 90, 180))
 #> <survmat> survival  |  3 obs x 3 times  [30, 180]
 #>           t=30      t=90     t=180
-#> [1,] 0.8939118 0.7794681 0.6738948
-#> [2,] 0.8440274 0.6454154 0.5164472
-#> [3,] 0.8433068 0.6441749 0.5157696
-bt <- conformal(Surv(time, status) ~ age + karno, tr, "coxph", method = "bootstrap",
+#> [1,] 0.9847521 0.9542563 0.9098841
+#> [2,] 0.8095531 0.4948715 0.1931962
+#> [3,] 0.8492823 0.6176596 0.2983102
+bt <- conformal(Surv(time, status) ~ age + karno, tr, "densemlp", method = "bootstrap",
                 alpha = 0.2, seed = 1)
 head(predict(bt, te))
-#>       lower     upper
-#> 1 24.870301 583.30743
-#> 2 16.859293 385.67400
-#> 3 16.853748 385.64626
-#> 4 16.803914 385.39617
-#> 5  9.259338 159.32848
-#> 6  5.705384  97.89764
+#>       lower    upper
+#> 1 26.606434 641.3812
+#> 2 17.365787 453.1514
+#> 3 16.122359 448.2983
+#> 4 34.118959 819.2971
+#> 5 12.898756 323.4828
+#> 6  4.695113 207.8487
 ```

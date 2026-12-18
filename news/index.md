@@ -4,10 +4,11 @@
 
 - New verb
   [`conformal()`](https://elbadisyimad.com/survalis/reference/conformal.md):
-  conformal prediction for survival times on top of any learner, with a
-  [`predict()`](https://rdrr.io/r/stats/predict.html) method. Three
-  methods: `"csd"` (Qi, Yu and Greiner 2024) recalibrates the whole
-  predicted survival curve, with censored subjects handled by
+  conformal prediction for survival times on top of any learner, with
+  [`predict()`](https://rdrr.io/r/stats/predict.html) and
+  [`plot()`](https://rdrr.io/r/graphics/plot.default.html) methods.
+  Three methods: `"csd"` (Qi, Yu and Greiner 2024) recalibrates the
+  whole predicted survival curve, with censored subjects handled by
   Kaplan-Meier sampling, computed exactly rather than by Monte Carlo;
   `"cdr"` (Candes, Lei and Ren 2023) gives a lower predictive bound
   under Type I censoring (`ctime`), with a data-chosen threshold `c0`
