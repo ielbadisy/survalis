@@ -50,11 +50,9 @@ in the \code{"times"} attribute); the scalar-valued types (\code{"rmst"}, \code{
 vector \code{probs}).
 }
 \examples{
-\dontshow{if (requireNamespace("ranger", quietly = TRUE)) withAutoprint(\{ # examplesIf}
-m <- fit(Surv(time, status) ~ age + karno, veteran, "ranger",
-         spec = list(num.trees = 100))
+m <- fit(Surv(time, status) ~ age + karno, veteran, "fastgbm",
+         spec = list(ntrees = 100))
 predict(m, veteran[1:5, ], times = c(90, 180, 365))
 predict(m, veteran[1:5, ], times = c(90, 180, 365), type = "risk")
 predict(m, veteran[1:5, ], type = "rmst", tau = 365)
-\dontshow{\}) # examplesIf}
 }
