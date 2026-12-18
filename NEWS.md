@@ -1,7 +1,7 @@
 # survalis 2.5.0
 
-* New verb `conformal()`: conformal prediction for survival times on top of any learner, with a
-  `predict()` method. Three methods: `"csd"` (Qi, Yu and Greiner 2024) recalibrates the whole predicted
+* New verb `conformal()`: conformal prediction for survival times on top of any learner, with
+  `predict()` and `plot()` methods. Three methods: `"csd"` (Qi, Yu and Greiner 2024) recalibrates the whole predicted
   survival curve, with censored subjects handled by Kaplan-Meier sampling, computed exactly rather than
   by Monte Carlo; `"cdr"` (Candes, Lei and Ren 2023) gives a lower predictive bound under Type I
   censoring (`ctime`), with a data-chosen threshold `c0` and optional covariate-dependent censoring

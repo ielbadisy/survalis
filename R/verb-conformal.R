@@ -304,3 +304,126 @@ print.survalis_conformal <- function(x, ...) {
   Hleft <- stats::stepfun(H$time, c(0, H$hazard), right = TRUE)
   exp(-Hleft(y) * exp(stats::predict(cf, type = "lp", reference = "zero")))
 }
+
+#' Plot a conformal survival model
+#'
+#' * `"csd"`, `type = "curves"`: the learner's survival curves (dashed) and their conformal
+#'   recalibration (solid) for a few subjects of `newdata`.
+#' * `"csd"`, `type = "calibration"`: a probability-probability plot of D-calibration on `newdata`,
+#'   which must hold the outcome. The fraction of subjects with \eqn{S(T \mid x) \le \rho} is plotted
+#'   against \eqn{\rho}, for the learner and for its recalibration; a censored subject with
+#'   \eqn{S(c \mid x) = s} is spread uniformly over \eqn{[0, s]} (Haider et al., 2020).
+#' * `"bootstrap"` and `"cdr"`: one interval (or lower bound) per subject, ordered by the learner's
+#'   predicted restricted mean survival time. An infinite upper bound is drawn as an arrow. When
+#'   `newdata` holds the outcome, observed times are added (events and censored times marked apart)
+#'   and the subtitle gives the empirical coverage, weighted by the inverse probability of
+#'   censoring so that censored subjects are accounted for.
+#'
+#' @param x A `survalis_conformal` from [conformal()].
+#' @param newdata A data frame of subjects to plot, with the outcome columns for the coverage and
+#'   calibration displays.
+#' @param type For `"csd"`: `"curves"` (default) or `"calibration"`.
+#' @param ids Rows of `newdata` to show: for `"csd"` curves the first 4 by default, for intervals
+#'   up to 100 evenly spaced over the ordering.
+#' @param times For `"csd"` curves: the time grid (default the learner's grid).
+#' @param title Plot title; `NULL` omits it.
+#' @param ... Unused.
+#' @return A \pkg{ggplot2} object.
+#' @references Haider, H., Hoehn, B., Davis, S. and Greiner, R. (2020). Effective ways to build and
+#'   evaluate individual survival distributions. *Journal of Machine Learning Research*, 21(85), 1-63.
+#' @examples
+#' tr <- veteran[1:100, ]; te <- veteran[101:137, ]
+#' cs <- conformal(Surv(time, status) ~ age + karno, tr, "fastgbm", method = "csd", seed = 1)
+#' plot(cs, te)
+#' plot(cs, te, type = "calibration")
+#' bt <- conformal(Surv(time, status) ~ age + karno, tr, "densemlp", method = "bootstrap",
+#'                 alpha = 0.2, seed = 1)
+#' plot(bt, te)
+#' @method plot survalis_conformal
+#' @export
+plot.survalis_conformal <- function(x, newdata, type = c("curves", "calibration"), ids = NULL,
+                                    times = NULL, title, ...) {
+  type <- match.arg(type)
+  f <- x$fit
+  obs <- all(c(f$time, f$status) %in% names(newdata))
+  if (obs) {
+    y <- newdata[[f$time]]; d <- .recode_status_vec(attr(f, "surv_parsed"), newdata)
+  }
+  if (x$method == "csd") {
+    tt <- if (is.null(times)) x$grid else .resolve_times(times, f$data[[f$time]])
+    if (type == "calibration") {
+      if (!obs) stop("type = \"calibration\" needs the outcome columns in `newdata`.", call. = FALSE)
+      p <- .conformal_pp(x, newdata, y, d, tt)
+      tl <- "Conformal calibration (D-calibration P-P plot)"
+    } else {
+      ids <- if (is.null(ids)) seq_len(min(4L, nrow(newdata))) else ids
+      nd <- newdata[ids, , drop = FALSE]
+      S <- function(m, lab) data.frame(id = factor(rep(ids, each = length(tt))), time = rep(tt, length(ids)),
+                                       surv = as.vector(t(as.matrix(m))), curve = lab)
+      df <- rbind(S(predict(f, nd, times = tt), f$model_id),
+                  S(predict(x, nd, times = tt), "conformal"))
+      df$curve <- factor(df$curve, c("conformal", f$model_id))
+      p <- ggplot2::ggplot(df, ggplot2::aes(time, surv, colour = id, linetype = curve)) +
+        ggplot2::geom_line(linewidth = 0.9) + scale_color_survalis() + ggplot2::ylim(0, 1) +
+        ggplot2::labs(x = "Time", y = "Survival probability", colour = "Subject", linetype = NULL)
+      tl <- "Conformal survival curves"
+    }
+  } else {
+    p <- .conformal_bands(x, newdata, ids, obs, if (obs) y, if (obs) d)
+    tl <- if (x$method == "cdr") sprintf("Conformal %g%% lower bound", 100 * (1 - x$alpha)) else
+      sprintf("Conformal %g%% predictive intervals", 100 * (1 - x$alpha))
+  }
+  if (missing(title)) title <- tl
+  p <- p + theme_survalis()
+  if (!is.null(title)) p <- p + ggplot2::labs(title = title)
+  p
+}
+
+# observed P(S(T) <= rho), a censored subject spread uniformly over [0, S(c)]
+.conformal_pp <- function(x, newdata, y, d, tt) {
+  r <- seq(0, 1, 0.01)
+  pp <- function(m, lab) {
+    s <- .surv_at(as.matrix(m), tt, y)
+    data.frame(rho = r, obs = vapply(r, function(v)
+      mean(ifelse(d == 1, s <= v, ifelse(s > 0, pmin(v / s, 1), 1))), 0), curve = lab)
+  }
+  df <- rbind(pp(predict(x$fit, newdata, times = tt), x$fit$model_id),
+              pp(predict(x, newdata, times = tt), "conformal"))
+  ggplot2::ggplot(df, ggplot2::aes(rho, obs, colour = curve)) +
+    ggplot2::geom_abline(linetype = "dashed", colour = "gray50") +
+    ggplot2::geom_line(linewidth = 0.9) + scale_color_survalis() + ggplot2::coord_equal() +
+    ggplot2::labs(x = "Predicted survival level", y = "Observed proportion S(T) <= level", colour = NULL)
+}
+
+.conformal_bands <- function(x, newdata, ids, obs, y, d) {
+  b <- predict(x, newdata)
+  if (is.null(b$upper)) b$upper <- Inf
+  o <- order(predict(x$fit, newdata, times = x$grid, type = "rmst"))
+  ids <- if (is.null(ids)) o[unique(round(seq(1, length(o), length.out = min(100L, length(o)))))] else
+    o[o %in% ids]
+  df <- data.frame(rank = seq_along(ids), lower = b$lower[ids], upper = b$upper[ids])
+  top <- max(c(df$lower, df$upper[is.finite(df$upper)], if (obs) y[ids]), na.rm = TRUE) * 1.05
+  df$up <- pmin(df$upper, top)
+  p <- ggplot2::ggplot(df, ggplot2::aes(rank)) +
+    ggplot2::labs(x = "Subjects, ordered by predicted RMST", y = "Time", colour = NULL, shape = NULL)
+  p <- if (x$method == "cdr") {
+    p + ggplot2::geom_step(ggplot2::aes(y = lower), colour = "gray40", linewidth = 0.8) +
+      ggplot2::geom_hline(yintercept = x$c0, linetype = "dashed", colour = "gray60")
+  } else {
+    p + ggplot2::geom_linerange(ggplot2::aes(ymin = lower, ymax = up), data = df[is.finite(df$upper), ],
+                                colour = "gray60", linewidth = 0.7) +
+      ggplot2::geom_segment(ggplot2::aes(xend = rank, y = lower, yend = up),
+                            data = df[!is.finite(df$upper), ], colour = "gray60", linewidth = 0.7,
+                            arrow = ggplot2::arrow(length = ggplot2::unit(0.08, "inches")))
+  }
+  if (obs) {
+    df$y <- y[ids]; df$ev <- factor(ifelse(d[ids] == 1, "event", "censored"), c("event", "censored"))
+    # IPCW coverage: events weighted by 1 / G(T-), G the Kaplan-Meier of the censoring times
+    w <- ifelse(d == 1, 1 / .cens_surv(NULL, newdata, y, d, "marginal"), 0)
+    cov <- sum(w * (y >= b$lower & y <= b$upper)) / sum(w)
+    p <- p + ggplot2::geom_point(ggplot2::aes(y = y, shape = ev), data = df, size = 1.6) +
+      ggplot2::scale_shape_manual(values = c(event = 16, censored = 1)) +
+      ggplot2::labs(subtitle = sprintf("Coverage %.1f%% (IPCW, target %g%%)", 100 * cov, 100 * (1 - x$alpha)))
+  }
+  p
+}
