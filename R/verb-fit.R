@@ -10,14 +10,14 @@
 #' @param data A data frame containing the formula variables.
 #'   Rows with a missing value in a model variable are dropped with a warning.
 #' @param model A learner id from `listlearners()$learner` (for example
-#'   `"coxph"`, `"ranger"`, `"densemlp"`), or a custom learner: a list with
+#'   `"coxph"`, `"fastgbm"`, `"densemlp"`), or a custom learner: a list with
 #'   `fit = function(formula, data, ...)` returning any fitted object and
 #'   `predict = function(object, newdata, times)` returning an
 #'   `nrow(newdata) x length(times)` matrix of survival probabilities. An
 #'   optional `name` element labels it in printed output. A custom learner works
 #'   with every verb.
 #' @param spec A named list of engine arguments forwarded to the learner's
-#'   fitting routine (for example `list(num.trees = 500)` for `"ranger"`, or
+#'   fitting routine (for example `list(ntrees = 500)` for `"fastgbm"`, or
 #'   `list(alpha = 0.5, s = "lambda.1se")` for `"glmnet"`, which predicts at
 #'   `lambda.min` by default).
 #' @param seed Optional integer seed set immediately before fitting, for learners
@@ -32,9 +32,9 @@
 #' @seealso [predict.survalis_fit()], [evaluate()], [tune()], [compare()],
 #'   [interpret()], [estimate()], [listlearners()]
 #'
-#' @examplesIf requireNamespace("ranger", quietly = TRUE)
+#' @examples
 #' m <- fit(Surv(time, status) ~ age + karno + celltype, veteran,
-#'          model = "ranger", spec = list(num.trees = 200))
+#'          model = "fastgbm", spec = list(ntrees = 200))
 #' m
 #'
 #' # A custom learner: an exponential AFT model from survival::survreg
