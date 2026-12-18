@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">survalis</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.5.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.5.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -44,6 +44,11 @@
       <small>Source: <a href="https://github.com/ielbadisy/survalis/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2.5.1" id="survalis-251">survalis 2.5.1<a class="anchor" aria-label="anchor" href="#survalis-251"></a></h2>
+<ul><li>
+<code><a href="../reference/conformal.html">conformal()</a></code> gains <code>method = "venn"</code>: censoring-aware inductive Venn-Abers calibration of the survival probability at a horizon <code>tau</code> (new argument). <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> returns the Venn-Abers pair <code>p0</code>, <code>p1</code> and the merged probability <code>p</code>. With <code>ctime</code> (Type I censoring) the calibration set is the units with <code>C &gt;= tau</code>, exactly calibrated in finite samples when censoring is independent of <code>(T, X)</code> (<code>cens = "marginal"</code>), or weighted by <code>1 / P(C &gt;= tau | X)</code> (<code>cens = "covariates"</code>). Without <code>ctime</code>, units with an observed <code>1{T &gt; tau}</code> are weighted by the inverse censoring survival (Kaplan-Meier or Cox); this variant is calibrated asymptotically. The weighted isotonic step is exact, in base R.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2.5.0" id="survalis-250">survalis 2.5.0<a class="anchor" aria-label="anchor" href="#survalis-250"></a></h2>
 <ul><li><p>New verb <code><a href="../reference/conformal.html">conformal()</a></code>: conformal prediction for survival times on top of any learner, with <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> and <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> methods. Three methods: <code>"csd"</code> (Qi, Yu and Greiner 2024) recalibrates the whole predicted survival curve, with censored subjects handled by Kaplan-Meier sampling, computed exactly rather than by Monte Carlo; <code>"cdr"</code> (Candes, Lei and Ren 2023) gives a lower predictive bound under Type I censoring (<code>ctime</code>), with a data-chosen threshold <code>c0</code> and optional covariate-dependent censoring weights; <code>"bootstrap"</code> (Qin, Piao, Ning and Shen 2025) gives a two-sided interval under general right censoring, with Kaplan-Meier or Cox censoring weights. Tests check coverage against simulated true event times.</p></li>

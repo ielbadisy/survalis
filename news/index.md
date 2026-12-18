@@ -1,5 +1,20 @@
 # Changelog
 
+## survalis 2.5.1
+
+- [`conformal()`](https://elbadisyimad.com/survalis/reference/conformal.md)
+  gains `method = "venn"`: censoring-aware inductive Venn-Abers
+  calibration of the survival probability at a horizon `tau` (new
+  argument). [`predict()`](https://rdrr.io/r/stats/predict.html) returns
+  the Venn-Abers pair `p0`, `p1` and the merged probability `p`. With
+  `ctime` (Type I censoring) the calibration set is the units with
+  `C >= tau`, exactly calibrated in finite samples when censoring is
+  independent of `(T, X)` (`cens = "marginal"`), or weighted by
+  `1 / P(C >= tau | X)` (`cens = "covariates"`). Without `ctime`, units
+  with an observed `1{T > tau}` are weighted by the inverse censoring
+  survival (Kaplan-Meier or Cox); this variant is calibrated
+  asymptotically. The weighted isotonic step is exact, in base R.
+
 ## survalis 2.5.0
 
 - New verb
