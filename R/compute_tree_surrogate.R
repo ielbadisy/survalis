@@ -43,9 +43,9 @@
 #'
 #' @examples
 #' \dontrun{
-#' mod_ranger <- fit_ranger(Surv(time, status) ~ age + karno + celltype, data = veteran)
-#' tree_ranger <- compute_tree_surrogate(
-#'   model = mod_ranger,
+#' mod_gbm <- fit_fastgbm(Surv(time, status) ~ age + karno + celltype, data = veteran)
+#' tree_gbm <- compute_tree_surrogate(
+#'   model = mod_gbm,
 #'   data = veteran,
 #'   times = c(100, 200, 300)
 #' )
@@ -147,8 +147,8 @@ compute_tree_surrogate <- function(model, data, times, minsplit = 10, cp = 0.01,
 #'
 #' @examples
 #' \dontrun{
-#' plot_tree_surrogate(tree_ranger, type = "tree")
-#' plot_tree_surrogate(tree_ranger, type = "importance", top_n = 5)
+#' plot_tree_surrogate(tree_gbm, type = "tree")
+#' plot_tree_surrogate(tree_gbm, type = "importance", top_n = 5)
 #' }
 #'
 #' @noRd
