@@ -10,7 +10,7 @@
 #' @param models Character vector of learner ids, or a list mixing ids and
 #'   custom learners (see [fit()]). List names, when given, label the learners.
 #' @param specs Named list of engine-argument lists, keyed by learner label
-#'   (`specs[["ranger"]] <- list(num.trees = 500)`).
+#'   (`specs[["fastgbm"]] <- list(ntrees = 500)`).
 #' @param times Evaluation grid; `NULL` picks up to 50 event-time quantiles (5th to 95th percentile).
 #' @param resampling A [resampling] spec (default `cv()`); the split set is drawn
 #'   once and reused for every model.
@@ -28,9 +28,9 @@
 #' @return A `survalis_compare` object: `leaderboard` (model x metric, mean and
 #'   se), `per_split` (long), `times`, `resampling`, `metrics`, `models`, `tuned`.
 #'
-#' @examplesIf requireNamespace("ranger", quietly = TRUE)
+#' @examples
 #' cmp <- compare(Surv(time, status) ~ age + karno + celltype, veteran,
-#'                models = c("coxph", "ranger"), times = c(90, 180, 365),
+#'                models = c("coxph", "fastgbm", "densemlp"), times = c(90, 180, 365),
 #'                resampling = cv(3))
 #' cmp
 #' plot(cmp)

@@ -27,7 +27,7 @@ Rows with a missing value in a model variable are dropped with a warning.}
 custom learners (see \code{\link[=fit]{fit()}}). List names, when given, label the learners.}
 
 \item{specs}{Named list of engine-argument lists, keyed by learner label
-(\code{specs[["ranger"]] <- list(num.trees = 500)}).}
+(\code{specs[["fastgbm"]] <- list(ntrees = 500)}).}
 
 \item{times}{Evaluation grid; \code{NULL} picks up to 50 event-time quantiles (5th to 95th percentile).}
 
@@ -58,11 +58,9 @@ the per-fold values are paired across models. Returns a leaderboard plus the
 full per-split table.
 }
 \examples{
-\dontshow{if (requireNamespace("ranger", quietly = TRUE)) withAutoprint(\{ # examplesIf}
 cmp <- compare(Surv(time, status) ~ age + karno + celltype, veteran,
-               models = c("coxph", "ranger"), times = c(90, 180, 365),
+               models = c("coxph", "fastgbm", "densemlp"), times = c(90, 180, 365),
                resampling = cv(3))
 cmp
 plot(cmp)
-\dontshow{\}) # examplesIf}
 }
