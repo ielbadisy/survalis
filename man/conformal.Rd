@@ -99,9 +99,9 @@ fall to \eqn{l} within the observed follow-up.}
 }
 \examples{
 tr <- veteran[1:100, ]; te <- veteran[101:137, ]
-cs <- conformal(Surv(time, status) ~ age + karno, tr, "coxph", method = "csd", seed = 1)
+cs <- conformal(Surv(time, status) ~ age + karno, tr, "fastgbm", method = "csd", seed = 1)
 predict(cs, te[1:3, ], times = c(30, 90, 180))
-bt <- conformal(Surv(time, status) ~ age + karno, tr, "coxph", method = "bootstrap",
+bt <- conformal(Surv(time, status) ~ age + karno, tr, "densemlp", method = "bootstrap",
                 alpha = 0.2, seed = 1)
 head(predict(bt, te))
 }
