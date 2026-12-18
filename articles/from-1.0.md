@@ -19,8 +19,8 @@ and three lookups that give the valid ids
 [`listmetrics()`](https://elbadisyimad.com/survalis/reference/listmetrics.md),
 [`listmethods()`](https://elbadisyimad.com/survalis/reference/listmethods.md)).
 
-The 1.x per-learner functions (`fit_ranger()`, `predict_ranger()`,
-`tune_ranger()`, …) and the helper families (`cv_*()`, `benchmark*()`,
+The 1.x per-learner functions (`fit_fastgbm()`, `predict_fastgbm()`,
+`tune_fastgbm()`, …) and the helper families (`cv_*()`, `benchmark*()`,
 `compute_*()`, `plot_*()`, `*_survmat()`) are no longer exported. Each
 one maps to a verb argument: the learner goes in `model`, the metric in
 `metrics`, the explanation in `method`, the output scale in `type`, and
@@ -33,8 +33,8 @@ every result has a
 
 | 1.x | 2.0 |
 |----|----|
-| `fit_ranger(f, data, num.trees = 500)` | `fit(f, data, "ranger", spec = list(num.trees = 500))` |
-| `predict_ranger(m, nd, times)` | `predict(m, nd, times)` |
+| `fit_fastgbm(f, data, ntrees = 500)` | `fit(f, data, "fastgbm", spec = list(ntrees = 500))` |
+| `predict_fastgbm(m, nd, times)` | `predict(m, nd, times)` |
 | `survmat_to_rmst(S, times, tau)` | `predict(m, nd, times, type = "rmst", tau = ...)` |
 | `survmat_to_quantile(S, times, p)` | `predict(m, nd, times, type = "quantile", probs = p)` or `type = "median"` |
 | `survmat_to_chf(S)` | `predict(m, nd, times, type = "chf")` |
@@ -46,7 +46,7 @@ every result has a
 
 | 1.x | 2.0 |
 |----|----|
-| `cv_survlearner(f, data, fit_fun, pred_fun, times, folds = 5)` | `evaluate(f, data, "ranger", times = ..., resampling = cv(5))` |
+| `cv_survlearner(f, data, fit_fun, pred_fun, times, folds = 5)` | `evaluate(f, data, "fastgbm", times = ..., resampling = cv(5))` |
 | `score_survmodel(m, times, metrics)` | `evaluate(m, times = ..., metrics = ...)` |
 | `cv_summary(res)` | `summary(evaluate(...))` |
 | `cv_plot(res)` | `plot(evaluate(...))` |
@@ -59,7 +59,7 @@ every result has a
 
 | 1.x | 2.0 |
 |----|----|
-| `tune_ranger(f, data, times, param_grid, refit_best = TRUE)` | `tune(f, data, "ranger", grid = param_grid, times = ...)` |
+| `tune_fastgbm(f, data, times, param_grid, refit_best = TRUE)` | `tune(f, data, "fastgbm", grid = param_grid, times = ...)` |
 | `list_tunable_survlearners()` | `listlearners(has_tune = TRUE)` |
 | `benchmark(f, data, learners, times)` | `compare(f, data, models = learners, times = ...)` |
 | `benchmark_default_survlearners(...)` | `compare(...)` |
@@ -104,15 +104,15 @@ a number-at-risk table.
 library(survalis)
 f <- Surv(time, status) ~ age + karno + celltype
 
-m <- fit(f, veteran, "ranger", spec = list(num.trees = 200), seed = 1)
+m <- fit(f, veteran, "fastgbm", spec = list(ntrees = 200), seed = 1)
 round(as.matrix(predict(m, veteran[1:3, ], times = c(90, 180))), 3)
 #>       t=90 t=180
-#> [1,] 0.404 0.269
-#> [2,] 0.857 0.484
-#> [3,] 0.649 0.435
+#> [1,] 0.192 0.001
+#> [2,] 0.930 0.603
+#> [3,] 0.870 0.454
 predict(m, veteran[1:3, ], times = c(90, 180), type = "rmst")
 #>         1         2         3 
-#>  93.42357 143.92197 122.97001
+#>  62.30492 155.79407 143.73473
 ```
 
 A learner of your own replaces the 1.x `fit_fun` / `pred_fun` arguments.
