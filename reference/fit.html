@@ -79,7 +79,7 @@ Rows with a missing value in a model variable are dropped with a warning.</p></d
 
 <dt id="arg-model">model<a class="anchor" aria-label="anchor" href="#arg-model"></a></dt>
 <dd><p>A learner id from <code>listlearners()$learner</code> (for example
-<code>"coxph"</code>, <code>"ranger"</code>, <code>"densemlp"</code>), or a custom learner: a list with
+<code>"coxph"</code>, <code>"fastgbm"</code>, <code>"densemlp"</code>), or a custom learner: a list with
 <code>fit = function(formula, data, ...)</code> returning any fitted object and
 <code>predict = function(object, newdata, times)</code> returning an
 <code>nrow(newdata) x length(times)</code> matrix of survival probabilities. An
@@ -89,7 +89,7 @@ with every verb.</p></dd>
 
 <dt id="arg-spec">spec<a class="anchor" aria-label="anchor" href="#arg-spec"></a></dt>
 <dd><p>A named list of engine arguments forwarded to the learner's
-fitting routine (for example <code>list(num.trees = 500)</code> for <code>"ranger"</code>, or
+fitting routine (for example <code>list(ntrees = 500)</code> for <code>"fastgbm"</code>, or
 <code>list(alpha = 0.5, s = "lambda.1se")</code> for <code>"glmnet"</code>, which predicts at
 <code>lambda.min</code> by default).</p></dd>
 
@@ -119,12 +119,12 @@ cross-fitting fold seed, unless <code>spec</code> gives one.</p></dd>
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">m</span> <span class="op">&lt;-</span> <span class="fu">fit</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/survival/man/Surv.html" class="external-link">Surv</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">status</span><span class="op">)</span> <span class="op">~</span> <span class="va">age</span> <span class="op">+</span> <span class="va">karno</span> <span class="op">+</span> <span class="va">celltype</span>, <span class="va">veteran</span>,</span></span>
-<span class="r-in"><span>         model <span class="op">=</span> <span class="st">"ranger"</span>, spec <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>num.trees <span class="op">=</span> <span class="fl">200</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span>         model <span class="op">=</span> <span class="st">"fastgbm"</span>, spec <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>ntrees <span class="op">=</span> <span class="fl">200</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">m</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;survalis_fit&gt; model = ranger  (engine: ranger)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;survalis_fit&gt; model = fastgbm  (engine: fastgbm)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   formula: Surv(time, status) ~ age + karno + celltype</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   data:    137 obs, 128 events (93%)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   spec:    num.trees = 200</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   spec:    ntrees = 200</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># A custom learner: an exponential AFT model from survival::survreg</span></span></span>
 <span class="r-in"><span><span class="va">expo</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span></span>

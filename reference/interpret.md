@@ -122,18 +122,18 @@ interpret(m, "pdp", feature = "karno", times = c(90, 180))
 #>   grid: 2 times in [90, 180]
 #>   $result:
 #>   feature feature_value id time      surv type
-#> 1   karno      10.00000  1   90 0.2039734  ice
-#> 2   karno      14.68421  1   90 0.2039734  ice
-#> 3   karno      19.36842  1   90 0.2021121  ice
-#> 4   karno      24.05263  1   90 0.2021121  ice
-#> 5   karno      28.73684  1   90 0.2684935  ice
+#> 1   karno      10.00000  1   90 0.2268315  ice
+#> 2   karno      14.68421  1   90 0.2268315  ice
+#> 3   karno      19.36842  1   90 0.2218957  ice
+#> 4   karno      24.05263  1   90 0.2218957  ice
+#> 5   karno      28.73684  1   90 0.2661164  ice
 interpret(m, "varimp", times = c(90, 180))
 #> <survalis_interpret> method = varimp  |  model = ranger
 #>   grid: 2 times in [90, 180]
 #>   $result:
 #>    feature importance importance_05 importance_95 scaled_importance
-#> 1    karno 0.13215774    0.10682435    0.16115000         100.00000
-#> 2 celltype 0.06759848    0.05764229    0.08145772          51.14984
-#> 3      age 0.04258989    0.03744204    0.04770951          32.22655
+#> 1    karno 0.13503826    0.11045225    0.16208845         100.00000
+#> 2 celltype 0.07067880    0.05811257    0.08634271          52.33983
+#> 3      age 0.04505544    0.03934170    0.05128062          33.36494
 plot(interpret(m, "roc", eval_time = 180))
 ```

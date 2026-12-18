@@ -32,7 +32,7 @@ fit(formula, data, model, spec = list(), seed = NULL, ...)
 - model:
 
   A learner id from `listlearners()$learner` (for example `"coxph"`,
-  `"ranger"`, `"densemlp"`), or a custom learner: a list with
+  `"fastgbm"`, `"densemlp"`), or a custom learner: a list with
   `fit = function(formula, data, ...)` returning any fitted object and
   `predict = function(object, newdata, times)` returning an
   `nrow(newdata) x length(times)` matrix of survival probabilities. An
@@ -42,7 +42,7 @@ fit(formula, data, model, spec = list(), seed = NULL, ...)
 - spec:
 
   A named list of engine arguments forwarded to the learner's fitting
-  routine (for example `list(num.trees = 500)` for `"ranger"`, or
+  routine (for example `list(ntrees = 500)` for `"fastgbm"`, or
   `list(alpha = 0.5, s = "lambda.1se")` for `"glmnet"`, which predicts
   at `lambda.min` by default).
 
@@ -76,12 +76,12 @@ An object of class `c("survalis_fit", "mlsurv_model")` with elements
 
 ``` r
 m <- fit(Surv(time, status) ~ age + karno + celltype, veteran,
-         model = "ranger", spec = list(num.trees = 200))
+         model = "fastgbm", spec = list(ntrees = 200))
 m
-#> <survalis_fit> model = ranger  (engine: ranger)
+#> <survalis_fit> model = fastgbm  (engine: fastgbm)
 #>   formula: Surv(time, status) ~ age + karno + celltype
 #>   data:    137 obs, 128 events (93%)
-#>   spec:    num.trees = 200
+#>   spec:    ntrees = 200
 
 # A custom learner: an exponential AFT model from survival::survreg
 expo <- list(
