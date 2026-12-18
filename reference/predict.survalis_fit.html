@@ -133,27 +133,27 @@ vector for <code>"rmst"</code>, <code>"median"</code> and scalar-<code>probs</co
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">m</span> <span class="op">&lt;-</span> <span class="fu"><a href="fit.html">fit</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/survival/man/Surv.html" class="external-link">Surv</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">status</span><span class="op">)</span> <span class="op">~</span> <span class="va">age</span> <span class="op">+</span> <span class="va">karno</span>, <span class="va">veteran</span>, <span class="st">"ranger"</span>,</span></span>
-<span class="r-in"><span>         spec <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>num.trees <span class="op">=</span> <span class="fl">100</span><span class="op">)</span><span class="op">)</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">m</span> <span class="op">&lt;-</span> <span class="fu"><a href="fit.html">fit</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/survival/man/Surv.html" class="external-link">Surv</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">status</span><span class="op">)</span> <span class="op">~</span> <span class="va">age</span> <span class="op">+</span> <span class="va">karno</span>, <span class="va">veteran</span>, <span class="st">"fastgbm"</span>,</span></span>
+<span class="r-in"><span>         spec <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>ntrees <span class="op">=</span> <span class="fl">100</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">m</span>, <span class="va">veteran</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">5</span>, <span class="op">]</span>, times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">90</span>, <span class="fl">180</span>, <span class="fl">365</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> &lt;survmat&gt; survival  |  5 obs x 3 times  [90, 365]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>           t=90     t=180     t=365</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] 0.3013379 0.2153430 0.1853474</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] 0.9308190 0.4723684 0.3337056</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [3,] 0.7036765 0.4102469 0.2445515</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [4,] 0.7587828 0.3032498 0.1607028</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [5,] 0.8451325 0.3509766 0.2742535</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           t=90       t=180        t=365</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] 0.1411318 0.004426324 2.384879e-06</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] 0.8511015 0.522507283 1.532966e-01</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [3,] 0.7756369 0.325188205 6.640017e-03</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [4,] 0.5917576 0.162299914 5.900745e-03</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [5,] 0.7441476 0.339967000 6.716795e-02</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">m</span>, <span class="va">veteran</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">5</span>, <span class="op">]</span>, times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">90</span>, <span class="fl">180</span>, <span class="fl">365</span><span class="op">)</span>, type <span class="op">=</span> <span class="st">"risk"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> &lt;survmat&gt; risk  |  5 obs x 3 times  [90, 365]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>            t=90     t=180     t=365</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] 0.69866214 0.7846570 0.8146526</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] 0.06918104 0.5276316 0.6662944</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [3,] 0.29632347 0.5897531 0.7554485</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [4,] 0.24121718 0.6967502 0.8392972</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [5,] 0.15486754 0.6490234 0.7257465</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           t=90     t=180     t=365</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] 0.8588682 0.9955737 0.9999976</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] 0.1488985 0.4774927 0.8467034</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [3,] 0.2243631 0.6748118 0.9933600</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [4,] 0.4082424 0.8377001 0.9940993</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [5,] 0.2558524 0.6600330 0.9328321</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">m</span>, <span class="va">veteran</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">5</span>, <span class="op">]</span>, type <span class="op">=</span> <span class="st">"rmst"</span>, tau <span class="op">=</span> <span class="fl">365</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        1        2        3        4        5 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 125.2548 231.7149 164.8179 166.9141 192.2529 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         1         2         3         4         5 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  59.76338 208.44869 146.93601 116.83776 163.21923 </span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

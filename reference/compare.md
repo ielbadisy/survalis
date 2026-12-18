@@ -42,7 +42,7 @@ compare(
 - specs:
 
   Named list of engine-argument lists, keyed by learner label
-  (`specs[["ranger"]] <- list(num.trees = 500)`).
+  (`specs[["fastgbm"]] <- list(ntrees = 500)`).
 
 - times:
 
@@ -90,18 +90,20 @@ se), `per_split` (long), `times`, `resampling`, `metrics`, `models`,
 
 ``` r
 cmp <- compare(Surv(time, status) ~ age + karno + celltype, veteran,
-               models = c("coxph", "ranger"), times = c(90, 180, 365),
+               models = c("coxph", "fastgbm", "densemlp"), times = c(90, 180, 365),
                resampling = cv(3))
 cmp
-#> <survalis_compare> 2 models
+#> <survalis_compare> 3 models
 #> <survalis_resampling> 3-fold CV, strata = status
 #> 
 #>   cindex (higher is better):
 #>    * coxph            0.7196  (se 0.0109)
-#>      ranger           0.6429  (se 0.0190)
+#>      densemlp         0.6814  (se 0.0205)
+#>      fastgbm          0.6048  (se 0.0590)
 #> 
 #>   ibs (lower is better):
 #>    * coxph            0.1527  (se 0.0232)
-#>      ranger           0.1641  (se 0.0134)
+#>      densemlp         0.1686  (se 0.0301)
+#>      fastgbm          0.1962  (se 0.0059)
 plot(cmp)
 ```

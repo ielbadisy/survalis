@@ -107,11 +107,14 @@ on new data.
   time is drawn from the Kaplan-Meier "best guess" \\S\_{KM}(t \mid t \>
   c_j)\\. The percentile times are then shifted to \\\hat q(\rho
   \mid x) - \mathrm{Quantile}\[\rho; s(\rho)\]\\ and the curve is
-  rebuilt from the shifted points. The result is a calibrated survival
-  curve for each new subject. The scores' quantile is computed under the
-  exact distribution of the Kaplan-Meier sampling (the limit of the
-  paper's Algorithm 1 as its repeat parameter grows), so there is no
-  Monte Carlo error. `alpha` is not used.
+  rebuilt from the shifted points, starting at \\S(0) = 1\\. A shifted
+  time at or below 0 is dropped rather than set to 0, so the curve puts
+  no mass at time 0; this departs from the paper only at the top levels
+  of short predicted survival. The result is a calibrated survival curve
+  for each new subject. The scores' quantile is computed under the exact
+  distribution of the Kaplan-Meier sampling (the limit of the paper's
+  Algorithm 1 as its repeat parameter grows), so there is no Monte Carlo
+  error. `alpha` is not used.
 
 - `"cdr"`:
 
@@ -144,7 +147,13 @@ on new data.
   fitted on all the data. \\\hat G\\ is a Kaplan-Meier estimate
   (`cens = "marginal"`) or a Cox model on the model covariates
   (`cens = "covariates"`). The upper bound is `Inf` when the predicted
-  curve does not fall to \\l\\ within the observed follow-up.
+  curve does not fall to \\l\\ within the observed follow-up. The method
+  was built for Cox-type working models (`"coxph"`, parametric
+  learners), where its coverage is close to nominal. With a flexible
+  learner (forest, boosting, neural network) the scores are computed on
+  rows the bootstrap fit has seen, and the intervals can undercover; for
+  such learners use `"csd"`, or `"cdr"` when censoring times are known
+  for every subject.
 
 ## References
 

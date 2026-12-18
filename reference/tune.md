@@ -88,18 +88,18 @@ config), `times`, `resampling`, `metric`, `model`.
 ## Examples
 
 ``` r
-tuned <- tune(Surv(time, status) ~ age + karno, veteran, "ranger",
-              grid = expand.grid(num.trees = c(100, 300), mtry = 2, min.node.size = c(5, 15)),
+tuned <- tune(Surv(time, status) ~ age + karno, veteran, "fastgbm",
+              grid = expand.grid(ntrees = c(100, 300), learning_rate = c(0.03, 0.1)),
               times = c(90, 180), resampling = cv(3), metric = "ibs")
 tuned
-#> <survalis_tune> model = ranger  |  optimise ibs over 4 configs
+#> <survalis_tune> model = fastgbm  |  optimise ibs over 4 configs
 #> <survalis_resampling> 3-fold CV, strata = status
-#>   best: num.trees = 300, mtry = 2, min.node.size = 15
-#>   ibs at best: 0.1981
+#>   best: ntrees = 100, learning_rate = 0.03
+#>   ibs at best: 0.2018
 predict(tuned, veteran[1:3, ], times = c(90, 180))
 #> <survmat> survival  |  3 obs x 2 times  [90, 180]
-#>           t=90     t=180
-#> [1,] 0.3383900 0.1599253
-#> [2,] 0.8528932 0.3575997
-#> [3,] 0.5835591 0.3244405
+#>           t=90      t=180
+#> [1,] 0.2862160 0.06322264
+#> [2,] 0.7105443 0.36899958
+#> [3,] 0.5550102 0.25858176
 ```

@@ -22,16 +22,16 @@ range of thresholds.
 library(survalis)
 f <- Surv(time, status) ~ age + karno + celltype
 
-m   <- fit(f, veteran, model = "ranger", spec = list(num.trees = 500))
+m   <- fit(f, veteran, model = "fastgbm", spec = list(ntrees = 500))
 predict(m, veteran[1:5, ], times = c(90, 180, 365))          # survival matrix
 evaluate(m, times = c(90, 180, 365), resampling = cv(5))     # resampled metrics
 
-cmp <- compare(f, veteran, models = c("coxph", "ranger", "densemlp"),
+cmp <- compare(f, veteran, models = c("coxph", "fastgbm", "densemlp"),
                times = c(90, 180, 365))
 plot(cmp)
 
 plot(interpret(m, "shap", newdata = veteran[1, ], times = 180))
-estimate(f, veteran, model = "ranger", treatment = "trt", tau = 365)
+estimate(f, veteran, model = "fastgbm", treatment = "trt", tau = 365)
 ```
 
 [`fit()`](https://elbadisyimad.com/survalis/reference/fit.md),
@@ -304,7 +304,7 @@ paired; `tune = TRUE` tunes each tunable learner first.
 cmp <- compare(
   Surv(time, status) ~ age + karno + celltype,
   data = veteran,
-  models = c("coxph", "rpart", "ranger"),
+  models = c("coxph", "fastgbm", "densemlp"),
   times = c(80, 160),
   resampling = cv(3, seed = 1)
   )
@@ -315,13 +315,13 @@ cmp
 #> 
 #>   cindex (higher is better):
 #>    * coxph            0.7213  (se 0.0479)
-#>      ranger           0.7054  (se 0.0365)
-#>      rpart            0.6996  (se 0.0352)
+#>      densemlp         0.7014  (se 0.0293)
+#>      fastgbm          0.6433  (se 0.0384)
 #> 
 #>   ibs (lower is better):
 #>    * coxph            0.1685  (se 0.0293)
-#>      rpart            0.1812  (se 0.0240)
-#>      ranger           0.1816  (se 0.0206)
+#>      densemlp         0.1893  (se 0.0261)
+#>      fastgbm          0.2397  (se 0.0379)
 plot(cmp)
 ```
 

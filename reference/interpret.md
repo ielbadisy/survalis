@@ -114,26 +114,26 @@ summarises the ROC curve.
 ## Examples
 
 ``` r
-m <- fit(Surv(time, status) ~ age + karno + celltype, veteran, "ranger",
-         spec = list(num.trees = 100))
+m <- fit(Surv(time, status) ~ age + karno + celltype, veteran, "fastgbm",
+         spec = list(ntrees = 100))
 interpret(m, "pdp", feature = "karno", times = c(90, 180))
-#> <survalis_interpret> method = pdp  |  model = ranger
+#> <survalis_interpret> method = pdp  |  model = fastgbm
 #>   feature: karno 
 #>   grid: 2 times in [90, 180]
 #>   $result:
-#>   feature feature_value id time      surv type
-#> 1   karno      10.00000  1   90 0.2083575  ice
-#> 2   karno      14.68421  1   90 0.2083575  ice
-#> 3   karno      19.36842  1   90 0.2062843  ice
-#> 4   karno      24.05263  1   90 0.2057496  ice
-#> 5   karno      28.73684  1   90 0.2486043  ice
+#>   feature feature_value id time         surv type
+#> 1   karno      10.00000  1   90 0.0017029922  ice
+#> 2   karno      14.68421  1   90 0.0017029922  ice
+#> 3   karno      19.36842  1   90 0.0004835636  ice
+#> 4   karno      24.05263  1   90 0.0004835636  ice
+#> 5   karno      28.73684  1   90 0.0595483905  ice
 interpret(m, "varimp", times = c(90, 180))
-#> <survalis_interpret> method = varimp  |  model = ranger
+#> <survalis_interpret> method = varimp  |  model = fastgbm
 #>   grid: 2 times in [90, 180]
 #>   $result:
 #>    feature importance importance_05 importance_95 scaled_importance
-#> 1    karno 0.13334040    0.10851462    0.15256069         100.00000
-#> 2 celltype 0.07312756    0.05798009    0.09728563          54.84276
-#> 3      age 0.04215700    0.03397073    0.04753894          31.61607
+#> 1    karno 0.18347660    0.16268160    0.21185820         100.00000
+#> 2 celltype 0.08380696    0.06056945    0.10020010          45.67720
+#> 3      age 0.07282102    0.06019386    0.08336011          39.68954
 plot(interpret(m, "roc", eval_time = 180))
 ```

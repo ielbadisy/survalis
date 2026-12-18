@@ -141,20 +141,20 @@ configuration), <code>results</code> (the scored grid), <code>best</code> (one-r
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">tuned</span> <span class="op">&lt;-</span> <span class="fu">tune</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/survival/man/Surv.html" class="external-link">Surv</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">status</span><span class="op">)</span> <span class="op">~</span> <span class="va">age</span> <span class="op">+</span> <span class="va">karno</span>, <span class="va">veteran</span>, <span class="st">"ranger"</span>,</span></span>
-<span class="r-in"><span>              grid <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/expand.grid.html" class="external-link">expand.grid</a></span><span class="op">(</span>num.trees <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">100</span>, <span class="fl">300</span><span class="op">)</span>, mtry <span class="op">=</span> <span class="fl">2</span>, min.node.size <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">5</span>, <span class="fl">15</span><span class="op">)</span><span class="op">)</span>,</span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">tuned</span> <span class="op">&lt;-</span> <span class="fu">tune</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/survival/man/Surv.html" class="external-link">Surv</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">status</span><span class="op">)</span> <span class="op">~</span> <span class="va">age</span> <span class="op">+</span> <span class="va">karno</span>, <span class="va">veteran</span>, <span class="st">"fastgbm"</span>,</span></span>
+<span class="r-in"><span>              grid <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/expand.grid.html" class="external-link">expand.grid</a></span><span class="op">(</span>ntrees <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">100</span>, <span class="fl">300</span><span class="op">)</span>, learning_rate <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.03</span>, <span class="fl">0.1</span><span class="op">)</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>              times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">90</span>, <span class="fl">180</span><span class="op">)</span>, resampling <span class="op">=</span> <span class="fu"><a href="resampling.html">cv</a></span><span class="op">(</span><span class="fl">3</span><span class="op">)</span>, metric <span class="op">=</span> <span class="st">"ibs"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">tuned</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;survalis_tune&gt; model = ranger  |  optimise ibs over 4 configs</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;survalis_tune&gt; model = fastgbm  |  optimise ibs over 4 configs</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> &lt;survalis_resampling&gt; 3-fold CV, strata = status</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   best: num.trees = 300, mtry = 2, min.node.size = 15</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   ibs at best: 0.1981</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   best: ntrees = 100, learning_rate = 0.03</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   ibs at best: 0.2018</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">tuned</span>, <span class="va">veteran</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, <span class="op">]</span>, times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">90</span>, <span class="fl">180</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> &lt;survmat&gt; survival  |  3 obs x 2 times  [90, 180]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>           t=90     t=180</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] 0.3383900 0.1599253</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] 0.8528932 0.3575997</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [3,] 0.5835591 0.3244405</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           t=90      t=180</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] 0.2862160 0.06322264</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] 0.7105443 0.36899958</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [3,] 0.5550102 0.25858176</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
