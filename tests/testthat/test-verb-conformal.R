@@ -62,10 +62,42 @@ test_that("bootstrap interval covers at about 1 - alpha", {
   expect_gt(mean(TE$T >= cv$lower & TE$T <= cv$upper), 0.86)
 })
 
+test_that("venn isotonic step matches the reference Venn-Abers fit", {
+  s <- c(0.99, 0.4, 0.12, 0.07, 0.24, 0.79, 0.34, 0.97); z <- c(0, 1, 0, 1, 1, 0, 1, 1)
+  w <- c(1.33, 1.92, 1.34, 1.46, 2.55, 1.19, 1.91, 1.17); st <- c(0.12, 0.35, 0.8)
+  # p0, p1 from an independent C++ PAVA on the augmented calibration set
+  pw <- matrix(c(0.33953488372093021, 0.62551781275890639, 0.66992014196983141,
+                 0.7821953327571306, 0.79121789560894773, 0.77639751552795033), 3)
+  p1 <- matrix(c(1 / 3, 4 / 7, 4 / 7, 5 / 7, 5 / 7, 5 / 7), 3)
+  expect_equal(survalis:::.ivap(s, z, w, st, c(1.5, 2, 1.2)), pw, tolerance = 1e-12)
+  expect_equal(survalis:::.ivap(s, z, rep(1, 8), st, rep(1, 3)), p1, tolerance = 1e-12)
+})
+
+test_that("venn gives ordered probabilities close to the true S(tau)", {
+  skip_on_cran()
+  tau <- 60
+  St <- with(TE, mean(exp(-(tau / (100 * exp(-1.2 * x1 + .5 * x2 + .8 * x1^2)))^1.5)))
+  for (a in list(list(ctime = "C", cens = "marginal"), list(ctime = "C", cens = "covariates"),
+                 list(ctime = NULL, cens = "marginal"), list(ctime = NULL, cens = "covariates"))) {
+    va <- conformal(FO, TR, "fastgbm", "venn", tau = tau, ctime = a$ctime, cens = a$cens, seed = 1)
+    P <- predict(va, TE)
+    expect_named(P, c("p0", "p1", "p")); expect_equal(nrow(P), nrow(TE))
+    expect_true(all(0 <= P$p0 & P$p0 <= P$p & P$p <= P$p1 & P$p1 <= 1))
+    expect_lt(abs(mean(P$p) - St), 0.05)
+  }
+  expect_identical(predict(conformal(FO, SM, "coxph", "venn", tau = tau, seed = 3), TE[1:20, ]),
+                   predict(conformal(FO, SM, "coxph", "venn", tau = tau, seed = 3), TE[1:20, ]))
+})
+
 test_that("conformal() input errors and print", {
   expect_error(conformal(FO, SM, "coxph", "cdr"), "ctime")
   expect_error(conformal(FO, SM, "coxph", alpha = 1), "alpha")
   expect_output(print(conformal(FO, SM, "coxph", "cdr", ctime = "C", c0 = 100, seed = 1)), "c0 = 100")
+  expect_error(conformal(FO, SM, "coxph", "venn"), "tau")
+  expect_error(conformal(FO, SM, "coxph", "venn", tau = 60, ctime = "nope"), "ctime")
+  va <- conformal(FO, SM, "coxph", "venn", tau = 60, seed = 1)
+  expect_output(print(va), "tau = 60")
+  expect_error(plot(va, TE), "predict")
 })
 
 test_that("plot() draws every conformal method", {
