@@ -34,4 +34,6 @@ predict(object, newdata, times = NULL, ...)
 
 For `"csd"`, a `survmat` of calibrated survival probabilities. For
 `"cdr"`, a data frame with column `lower`. For `"bootstrap"`, a data
-frame with columns `lower` and `upper`.
+frame with columns `lower` and `upper`. For `"venn"`, a data frame with
+the Venn-Abers pair `p0`, `p1` and the merged probability `p` of \\T \>
+\tau\\, one row per subject.

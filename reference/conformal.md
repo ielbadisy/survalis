@@ -2,8 +2,9 @@
 
 Wraps any survalis learner in a conformal calibration step, giving
 predictions with a distribution-free coverage guarantee: the guarantee
-holds whether or not the learner is correctly specified. Three methods
-are available.
+holds whether or not the learner is correctly specified. Four methods
+are available: three give predictive bounds or curves, and `"venn"`
+gives a calibrated probability \\S(\tau \mid x)\\.
 
 ## Usage
 
@@ -12,7 +13,7 @@ conformal(
   formula,
   data,
   model,
-  method = c("csd", "cdr", "bootstrap"),
+  method = c("csd", "cdr", "bootstrap", "venn"),
   alpha = 0.1,
   spec = list(),
   times = NULL,
@@ -21,7 +22,8 @@ conformal(
   c0 = NULL,
   cens = c("marginal", "covariates"),
   levels = seq(0.05, 0.95, 0.05),
-  seed = NULL
+  seed = NULL,
+  tau = NULL
 )
 ```
 
@@ -43,7 +45,7 @@ conformal(
 
 - method:
 
-  One of `"csd"` (default), `"cdr"`, `"bootstrap"`.
+  One of `"csd"` (default), `"cdr"`, `"bootstrap"`, `"venn"`.
 
 - alpha:
 
@@ -61,13 +63,13 @@ conformal(
 
 - prop:
 
-  Fraction of rows used to fit the learner in the split methods `"csd"`
-  and `"cdr"`; the rest is the calibration set (default `0.5`).
+  Fraction of rows used to fit the learner in the split methods `"csd"`,
+  `"cdr"` and `"venn"`; the rest is the calibration set (default `0.5`).
 
 - ctime:
 
-  For `"cdr"`: name of the column of censoring times, known for every
-  row.
+  For `"cdr"` (required) and `"venn"` (optional): name of the column of
+  censoring times, known for every row.
 
 - c0:
 
@@ -76,8 +78,8 @@ conformal(
 
 - cens:
 
-  How the censoring distribution depends on covariates, for `"cdr"` and
-  `"bootstrap"`: `"marginal"` (default) or `"covariates"`.
+  How the censoring distribution depends on covariates, for `"cdr"`,
+  `"bootstrap"` and `"venn"`: `"marginal"` (default) or `"covariates"`.
 
 - levels:
 
@@ -87,6 +89,11 @@ conformal(
 - seed:
 
   Optional RNG seed for the split and the bootstrap resample.
+
+- tau:
+
+  For `"venn"` (required): the horizon \\\tau\\ of the calibrated
+  probability \\S(\tau \mid x)\\.
 
 ## Value
 
@@ -155,6 +162,36 @@ on new data.
   such learners use `"csd"`, or `"cdr"` when censoring times are known
   for every subject.
 
+- `"venn"`:
+
+  Censoring-aware inductive Venn-Abers calibration (Vovk and
+  Petej, 2014) of the survival probability at the horizon `tau`. The
+  learner is fitted on the training set and its score is \\s(x) = \hat
+  S(\tau \mid x)\\; the label is \\Z = 1\\T \> \tau\\\\. For a new
+  subject, \\(s(x), y)\\ is added to the calibration scores for \\y =
+  0\\ and \\y = 1\\ (after any equal score), a weighted increasing
+  isotonic regression of \\Z\\ on \\s\\ is fitted, and its value at the
+  added point gives \\p_0\\ and \\p_1\\. The merged probability is \\p =
+  p_1 / (1 - p_0 + p_1)\\, which lies in \\\[p_0, p_1\]\\. With `ctime`
+  (Type I censoring, as in `"cdr"`) the calibration set is the units
+  with \\C \ge \tau\\, where \\Z\\ is always observed, as in the
+  covariate-shift view of Candes, Lei and Ren (2023). With
+  `cens = "marginal"` the weights are 1, and when censoring is
+  independent of \\(T, X)\\ the pair \\(p_0, p_1)\\ is exactly
+  calibrated in finite samples (Vovk and Petej, 2014, Theorem 1, applied
+  to the \\C \ge \tau\\ subsample). With `cens = "covariates"` each
+  unit, and the new subject, is weighted by \\1 / P(C \ge \tau \mid
+  X)\\, a logistic regression on the model covariates fitted on the
+  calibration set. Without `ctime` (general right censoring) the
+  calibration set is the units whose \\Z\\ is observed (an event at or
+  before \\\tau\\, or a follow-up past \\\tau\\), weighted by \\1 / \hat
+  G(\min(Y, \tau)- \mid X)\\, and the new subject by \\1 / \hat G(\tau
+  \mid x)\\; \\\hat G\\ is a Kaplan-Meier estimate (`cens = "marginal"`)
+  or a Cox model on the model covariates (`cens = "covariates"`), fitted
+  on the training set. This variant is calibrated only asymptotically.
+  Scores are clipped to \\\[10^{-4}, 1 - 10^{-4}\]\\. `alpha` is not
+  used.
+
 ## References
 
 Candes, E., Lei, L. and Ren, Z. (2023). Conformalized survival analysis.
@@ -171,6 +208,11 @@ Qin, J., Piao, J., Ning, J. and Shen, Y. (2025). Conformal predictive
 intervals in survival analysis: a resampling approach. *Biometrics*,
 81(2), ujaf063.
 [doi:10.1093/biomtc/ujaf063](https://doi.org/10.1093/biomtc/ujaf063)
+
+Vovk, V. and Petej, I. (2014). Venn-Abers predictors. *Proceedings of
+the 30th Conference on Uncertainty in Artificial Intelligence (UAI
+2014)*, 829-838.
+[doi:10.48550/arXiv.1211.0025](https://doi.org/10.48550/arXiv.1211.0025)
 
 ## See also
 
@@ -198,4 +240,14 @@ head(predict(bt, te))
 #> 4 34.118959 819.2971
 #> 5 12.898756 323.4828
 #> 6  4.695113 207.8487
+va <- conformal(Surv(time, status) ~ age + karno, tr, "fastgbm", method = "venn", tau = 90,
+                seed = 1)
+head(predict(va, te))
+#>          p0        p1         p
+#> 1 0.7300617 1.0000000 0.7874399
+#> 2 0.5639017 0.6760563 0.6078798
+#> 3 0.5851676 0.7735004 0.6509123
+#> 4 0.6728972 0.7735004 0.7027968
+#> 5 0.5093339 0.6151655 0.5562922
+#> 6 0.1054816 0.3460152 0.2789245
 ```
