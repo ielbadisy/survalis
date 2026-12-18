@@ -62,9 +62,9 @@
 #' @seealso For scalar summaries use [evaluate()]: `metrics = "ece"` summarises
 #'   calibration and `metrics = "auc"` summarises the ROC curve.
 #'
-#' @examplesIf requireNamespace("ranger", quietly = TRUE)
-#' m <- fit(Surv(time, status) ~ age + karno + celltype, veteran, "ranger",
-#'          spec = list(num.trees = 100))
+#' @examples
+#' m <- fit(Surv(time, status) ~ age + karno + celltype, veteran, "fastgbm",
+#'          spec = list(ntrees = 100))
 #' interpret(m, "pdp", feature = "karno", times = c(90, 180))
 #' interpret(m, "varimp", times = c(90, 180))
 #' plot(interpret(m, "roc", eval_time = 180))
