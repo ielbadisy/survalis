@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">survalis</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.5.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.5.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -44,6 +44,11 @@
       <small>Source: <a href="https://github.com/ielbadisy/survalis/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2.5.2" id="survalis-252">survalis 2.5.2<a class="anchor" aria-label="anchor" href="#survalis-252"></a></h2>
+<ul><li>
+<code>conformal(method = "venn")</code>: tied scores are now pooled in the isotonic step, and a test score equal to calibration scores joins their group. Before, the test point was placed after its ties, which biased the calibrated probabilities for learners with many tied predictions (tree ensembles).</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2.5.1" id="survalis-251">survalis 2.5.1<a class="anchor" aria-label="anchor" href="#survalis-251"></a></h2>
 <ul><li>
