@@ -1,3 +1,9 @@
+# survalis 2.5.2
+
+* `conformal(method = "venn")`: tied scores are now pooled in the isotonic step, and a test score equal
+  to calibration scores joins their group. Before, the test point was placed after its ties, which biased
+  the calibrated probabilities for learners with many tied predictions (tree ensembles).
+
 # survalis 2.5.1
 
 * `conformal()` gains `method = "venn"`: censoring-aware inductive Venn-Abers calibration of the
