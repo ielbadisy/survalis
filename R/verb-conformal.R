@@ -395,13 +395,16 @@ print.survalis_conformal <- function(x, ...) {
 }
 
 # For each test score st (weight wt) and y = 0, 1: the weighted increasing isotonic fit of z on s with
-# (st, y) added after equal scores, read at the added point. The PAVA blocks of every prefix and
+# (st, y) added, read at the added point. Tied scores are pooled first, and a test score equal to a
+# calibration score joins it: the fit then depends on the set of points only, not on their order, as
+# the Venn-Abers validity argument needs. The PAVA blocks of every prefix and
 # suffix of the sorted calibration set are built once; the isotonic fit restricted to either side is
 # a coarsening of that side's own fit, so the added point only pools whole blocks to its left
 # (last block of the prefix) or right (first block of the suffix) until no pair is violated
 .ivap <- function(s, z, w, st, wt) {
-  o <- order(s); n <- length(z); k <- findInterval(st, s[o])
-  cz <- c(0, cumsum(z[o] * w[o])); cw <- c(0, cumsum(w[o]))
+  q <- sort(unique(s)); g <- match(s, q); n <- length(q); k <- findInterval(st, q)
+  tie <- k > 0L & q[pmax(k, 1L)] == st
+  cz <- c(0, cumsum(rowsum(z * w, g, reorder = TRUE)[, 1L])); cw <- c(0, cumsum(rowsum(w, g)[, 1L]))
   bm <- function(i, j) (cz[j + 1L] - cz[i]) / (cw[j + 1L] - cw[i])
   ls <- re <- seq_len(n)  # start of the last block of z[1..i], end of the first block of z[i..n]
   for (i in seq_len(n)) {
@@ -410,8 +413,8 @@ print.survalis_conformal <- function(x, ...) {
   for (i in rev(seq_len(n))) {
     e <- i; while (e < n && bm(i, e) > bm(e + 1L, re[e + 1L])) e <- re[e + 1L]; re[i] <- e
   }
-  at <- function(k, y, wt) {
-    a <- k + 1L; b <- k; S <- y * wt; W <- wt
+  at <- function(k, tie, y, wt) {
+    a <- k + 1L - tie; b <- k; S <- y * wt + cz[b + 1L] - cz[a]; W <- wt + cw[b + 1L] - cw[a]
     repeat {
       l <- ls[pmax(a - 1L, 1L)]; r <- re[pmin(b + 1L, n)]
       ml <- a > 1L & bm(l, a - 1L) > S / W
@@ -423,9 +426,9 @@ print.survalis_conformal <- function(x, ...) {
     }
   }
   # unweighted test point: the fit depends only on the slot, so each slot is computed once
-  one <- all(wt == wt[1L]); u <- if (one) unique(k) else k
-  fy <- function(y) { v <- at(u, y, if (one) rep(wt[1L], length(u)) else wt); if (one) v[match(k, u)] else v }
-  pmin(pmax(cbind(fy(0), fy(1)), 0), 1)  # cumulative sums can overshoot by ~1e-14
+  one <- all(wt == wt[1L]); id <- 2L * k + tie; u <- if (one) which(!duplicated(id)) else seq_along(k)
+  fy <- function(y) { v <- at(k[u], tie[u], y, wt[u]); if (one) v[match(id, id[u])] else v }
+  unname(pmin(pmax(cbind(fy(0), fy(1)), 0), 1))  # cumulative sums can overshoot by ~1e-14
 }
 
 #' Plot a conformal survival model
