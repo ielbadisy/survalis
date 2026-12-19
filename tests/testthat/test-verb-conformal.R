@@ -65,12 +65,19 @@ test_that("bootstrap interval covers at about 1 - alpha", {
 test_that("venn isotonic step matches the reference Venn-Abers fit", {
   s <- c(0.99, 0.4, 0.12, 0.07, 0.24, 0.79, 0.34, 0.97); z <- c(0, 1, 0, 1, 1, 0, 1, 1)
   w <- c(1.33, 1.92, 1.34, 1.46, 2.55, 1.19, 1.91, 1.17); st <- c(0.12, 0.35, 0.8)
-  # p0, p1 from an independent C++ PAVA on the augmented calibration set
+  # p0, p1 from the max-min formula on the augmented calibration set (tied scores pooled)
   pw <- matrix(c(0.33953488372093021, 0.62551781275890639, 0.66992014196983141,
-                 0.7821953327571306, 0.79121789560894773, 0.77639751552795033), 3)
-  p1 <- matrix(c(1 / 3, 4 / 7, 4 / 7, 5 / 7, 5 / 7, 5 / 7), 3)
+                 0.68837209302325586, 0.79121789560894773, 0.77639751552795033), 3)
+  p1 <- matrix(c(1 / 3, 4 / 7, 4 / 7, 2 / 3, 5 / 7, 5 / 7), 3)
   expect_equal(survalis:::.ivap(s, z, w, st, c(1.5, 2, 1.2)), pw, tolerance = 1e-12)
   expect_equal(survalis:::.ivap(s, z, rep(1, 8), st, rep(1, 3)), p1, tolerance = 1e-12)
+})
+
+test_that("venn fit with tied scores does not depend on the row order", {
+  s <- c(.2, .2, .2, .5, .5, .9); z <- c(1, 0, 0, 1, 0, 1); w <- c(1, 2, 1, 3, 1, 1); st <- c(.2, .5, .6)
+  P <- survalis:::.ivap(s, z, w, st, c(1, 2, 1)); i <- c(3, 1, 2, 5, 4, 6)
+  expect_equal(survalis:::.ivap(s[i], z[i], w[i], st, c(1, 2, 1)), P, tolerance = 1e-12)
+  expect_equal(P[1, ], c(1 / 5, 2 / 5), tolerance = 1e-12)  # the test point joins the tied group
 })
 
 test_that("venn gives ordered probabilities close to the true S(tau)", {
