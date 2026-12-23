@@ -1,5 +1,5 @@
 
-# survalis <img src="man/figures/logo.svg" align="right" height="139" alt="survalis logo" />
+# survalis <img src="man/figures/logo.png" align="right" height="139" alt="survalis hex logo: an olive branch" />
 
 Unified survival machine learning and interpretability in R.
 
